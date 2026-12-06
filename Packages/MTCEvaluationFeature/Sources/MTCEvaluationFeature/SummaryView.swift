@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import MTCDomain
 import MTCDesignSystem
 
@@ -21,6 +22,7 @@ public struct SummaryView: View {
     private let onFinish: () -> Void
 
     @State private var animatedPercentage: Double = 0
+    @Environment(\.requestReview) private var requestReview
 
     public init(viewModel: SummaryViewModel, onFinish: @escaping () -> Void) {
         _viewModel = State(initialValue: viewModel)
@@ -43,6 +45,12 @@ public struct SummaryView: View {
         .navigationBarBackButtonHidden(true)
         .task {
             await viewModel.load()
+            guard viewModel.state.shouldRequestReview else { return }
+            // Let the 1 s score animation finish first, so the user sees "Aprobado" before the
+            // rating sheet covers it. Leaving the screen cancels the task and the request.
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            requestReview()
         }
     }
 

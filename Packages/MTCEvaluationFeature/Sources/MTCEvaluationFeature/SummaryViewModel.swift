@@ -10,27 +10,32 @@ public final class SummaryViewModel {
     private let evaluationId: String
     private let categoryRepository: CategoryRepository
     private let evaluationRepository: EvaluationRepository
+    private let reviewPrompter: ReviewPrompter?
 
     public init(
         categoryId: String,
         evaluationId: String,
         categoryRepository: CategoryRepository,
-        evaluationRepository: EvaluationRepository
+        evaluationRepository: EvaluationRepository,
+        reviewPrompter: ReviewPrompter? = nil
     ) {
         self.categoryId = categoryId
         self.evaluationId = evaluationId
         self.categoryRepository = categoryRepository
         self.evaluationRepository = evaluationRepository
+        self.reviewPrompter = reviewPrompter
     }
 
     public func load() async {
         async let category = categoryRepository.category(withId: categoryId)
         async let evaluation = evaluationRepository.evaluation(withId: evaluationId)
 
+        let loaded = await evaluation
         state = SummaryState(
             category: await category ?? state.category,
-            evaluation: await evaluation,
-            isLoading: false
+            evaluation: loaded,
+            isLoading: false,
+            shouldRequestReview: loaded.map { reviewPrompter?.shouldRequestReview(after: $0) ?? false } ?? false
         )
     }
 }
