@@ -8,8 +8,8 @@
     "icono": "../../mtcquiz/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
   },
   "laminas": [
-    {"tipo": "portada", "fondo": "oscuro", "etiqueta": "01 · 9 categorías",
-     "titular": "Llega listo\nal *examen del MTC*", "sub": "Las preguntas del balotario de tu licencia.", "aviso": true,
+    {"tipo": "portada", "fondo": "oscuro", "etiqueta": "01 · Balotario de tu licencia",
+     "titular": "Llega listo\nal *examen del MTC*", "sub": "Gratis, sin cuenta y sin internet. Las 9 categorías.", "aviso": true,
      "captura": {"ios": "capturas/01-inicio.webp"}},
     {"tipo": "telefono-abajo", "etiqueta": "02 · Estudiar",
      "titular": "Cada pregunta\ncon su *respuesta*", "sub": "Todo el balotario, señales incluidas.",
