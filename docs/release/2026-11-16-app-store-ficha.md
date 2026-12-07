@@ -3,8 +3,10 @@
 Idioma principal: **Español (México)** (ya configurado en App Store Connect).
 ID de Apple de la app: **6800840447** · Bundle ID y SKU: `com.gonzadev.mtcquiz`.
 
-**Estado: enviada a revisión el 2026-11-17 a las 9:44**, con el build 1.0 (6). App Store Connect la
-marca "Pendiente de revisión". Ver [Estado en App Store Connect](#estado-en-app-store-connect).
+**Estado (2026-12-07): en App Store la 1.0.1 (7)**, publicada el 2026-11-21; la 1.0 salió el
+2026-11-19. La 1.0.2 (8) está en `master` sin publicar: ver
+[Pendiente para la 1.0.2](#pendiente-para-la-102-firebase-crashlytics-y-analytics).
+[Estado en App Store Connect](#estado-en-app-store-connect) cuenta el envío de la 1.0.
 
 Basado en la ficha de Google Play, sin la sección Premium (en iOS está oculto) y ajustado a lo que
 hace la app de iOS.
@@ -159,8 +161,10 @@ La 1.0.2 agrega Firebase Crashlytics y Analytics (solo en Release). Antes de env
    producto. Lo esperable es sumar *Datos de fallos* (y rendimiento) en Diagnósticos e
    *Interacción con el producto* en Datos de uso, con propósito Analítica. Identificadores y
    ubicación ya están declarados por AdMob.
-2. **Política de privacidad:** la sección iOS de `nekodojo.app/apps/mtcquiz/privacy` todavía dice
-   "sin Firebase". Hay que agregar Crashlytics y Analytics.
+2. **Política de privacidad: hecho el 2026-12-01** (neko-dojo PR #48). La sección 3.9 de
+   `nekodojo.app/apps/mtcquiz/privacy` cubre Analytics y Crashlytics desde la 1.0.2, y nekodojo es
+   ahora el original de la política. Falta en App Store Connect: apuntar la URL de privacidad, la
+   de soporte y la de marketing a `nekodojo.app` (ver la tabla del 2026-11-22).
 3. **Archivo:** `mtcquiz/GoogleService-Info.plist` tiene que estar en el disco local (no está en
    git), si no la app sale sin Firebase.
 
