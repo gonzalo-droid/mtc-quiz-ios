@@ -1,6 +1,6 @@
 # MTCQuiz
 
-![Versión](https://img.shields.io/badge/version-1.0-blue)
+![Versión](https://img.shields.io/badge/version-1.0.2-blue)
 ![iOS](https://img.shields.io/badge/iOS-17.0%2B-brightgreen)
 ![Licencia](https://img.shields.io/badge/license-Proprietary-lightgrey)
 
@@ -115,12 +115,12 @@ simulador de iOS). Todos los paquetes tienen tests salvo `MTCOnboardingFeature`.
 
 ## Versionado
 
-Versión actual: **1.0** (build 1)
+Versión en `master`: **1.0.2** (build 8), todavía sin publicar. En
+[App Store](https://apps.apple.com/pe/app/mtcquiz-examen-brevete-per%C3%BA/id6800840447) (solo Perú,
+solo iPhone) está la 1.0.1, publicada el 2026-11-21; la 1.0 salió el 2026-11-19.
 
-Este repositorio todavía no tiene `CHANGELOG.md`. El trabajo previo a la subida a la App Store (ícono
-de la app, manifiesto de privacidad, declaración de export compliance, identificador de SKAdNetwork)
-ya está listo, pero la app aún no tuvo su primera versión pública — su ficha en App Store Connect
-existe pero no resuelve públicamente hasta que salga ese primer lanzamiento.
+Este repositorio todavía no tiene `CHANGELOG.md`: el registro de cada versión son sus PRs y
+`docs/release/2026-11-16-app-store-ficha.md`.
 
 ## Privacidad
 
@@ -131,10 +131,12 @@ Al primer arranque, antes de cargar anuncios, la app muestra el formulario de co
 Google (UMP, para usuarios del EEE, Reino Unido y Suiza) y luego el aviso de App Tracking
 Transparency. Si el usuario no da permiso, AdMob sirve anuncios no personalizados.
 
-Según el `PrivacyInfo.xcprivacy` de la app, el código propio no rastrea ni recolecta datos (todo
-queda en el dispositivo), y su único uso de API declarado es leer/escribir `UserDefaults` para sus
-propios ajustes. Quien rastrea es Google Mobile Ads: su propio manifiesto declara el identificador
-del dispositivo como dato de rastreo, junto con lo demás que el SDK recolecta para publicidad.
+Según el `PrivacyInfo.xcprivacy` de la app, el código propio no rastrea ni recolecta datos (los
+resultados y ajustes quedan en el dispositivo), y su único uso de API declarado es leer/escribir
+`UserDefaults` para sus propios ajustes. Lo que sale del teléfono lo envían los SDK de Google, cada
+uno con su propio manifiesto: Google Mobile Ads, que declara el identificador del dispositivo como
+dato de rastreo junto con lo demás que recolecta para publicidad, y, desde la 1.0.2 y solo en
+Release, Firebase Crashlytics (reportes de fallos) y Analytics (eventos automáticos de uso).
 
 ## Licencia
 

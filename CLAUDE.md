@@ -187,9 +187,9 @@ corrígelo aquí — el agente la trata como autoridad por encima de sus propios
 No hay tag de sincronización en el repo Android.
 
 **Estado de paridad (hasta que exista `PARITY.md`, esta línea es el libro mayor):** iOS `master`
-equivale a Android `70cf187` — ver "Flag de oferta premium 2026-11-14" más abajo, la referencia
-vigente. Lo que queda de esta línea es histórico: lo portado desde el punto de partida
-`docs/superpowers/specs/2026-09-07-android-homologation-design.md` (Android #16–#20), más el
+equivale a Android `2c28935` — ver "Referencia de paridad" más abajo, la vigente, con sus
+divergencias y la brecha de UMP. Lo que queda de esta línea es histórico: lo portado desde el punto
+de partida `docs/superpowers/specs/2026-09-07-android-homologation-design.md` (Android #16–#20), más el
 shuffle del simulacro (Android `e892b0f` → iOS #9), la figura de la pregunta 93 en los bancos A
 (Android #21 → iOS #12, re-mergeado como #13 tras un force push) y el título "Ajustes de
 evaluación" (Android `e14192f` → iOS `fix/customize-screen-title`). Si mueves Android o portas
@@ -230,22 +230,31 @@ billing real:
   iOS no hace falta mientras `offersPremium` sea una constante de compilación.
 
 **Banner en Estudiar y PDF con recompensa 2026-11-16:** iOS `feat/study-banner-pdf-rewarded` porta
-la rama Android del mismo nombre, todavía sin mergear en Android cuando se escribió (en su checkout
-local, sin commit). Banner cada 10 preguntas en Estudiar y anuncio con recompensa en "Descargar" del
-PDF, que reemplaza al intersticial de PDF y al "¿Cansado de los anuncios?" que lo seguía (la opción
-Premium vive ahora en la alerta, `onGoToPremium`, `nil` mientras `offersPremium == false`). Sólo
-iOS: el cuerpo de la alerta habla de "Archivos" (iOS no guarda en Descargas) y el intervalo es una
-constante en vez de Remote Config. Spec:
-`docs/superpowers/specs/2026-11-16-study-banner-pdf-rewarded-design.md`. Al mergear Android, revisa
-que su versión final no haya cambiado reglas o textos.
+la rama Android del mismo nombre, que Android mergeó ese mismo día (#35, `5c2d83b`). Banner cada 10
+preguntas en Estudiar y anuncio con recompensa en "Descargar" del PDF, que reemplaza al intersticial
+de PDF y al "¿Cansado de los anuncios?" que lo seguía (la opción Premium vive ahora en la alerta,
+`onGoToPremium`, `nil` mientras `offersPremium == false`). Sólo iOS: el cuerpo de la alerta habla de
+"Archivos" (iOS no guarda en Descargas) y el intervalo es una constante en vez de Remote Config
+(Android acepta 0 para apagarlo y sube a 5 los valores menores; iOS fija 10, su default). Spec:
+`docs/superpowers/specs/2026-11-16-study-banner-pdf-rewarded-design.md`. Revisado el 2026-12-07
+contra la versión mergeada de Android: mismas reglas y mismos textos.
+
+**Consentimiento UMP 2026-11-16 (Android #34, `2d363f0`) — brecha abierta en iOS.** Los dos muestran
+el formulario de Google antes de los anuncios, pero Android además arranca AdMob solo si UMP permite
+pedir anuncios (`canRequestAds`) y muestra "Privacidad de anuncios" en Configuraciones donde UMP lo
+exige. iOS arranca AdMob siempre (`TrackingConsentCoordinator.requestConsentAndStartAds`) y no tiene
+esa fila. Sin efecto práctico mientras la app solo se distribuya en Perú; hay que cerrarla antes de
+abrirla a la EEE, el Reino Unido o Suiza.
 
 **Textos corregidos solo en iOS 2026-11-17 (`fix/display-name-and-copy`, build 6):** "Prepárate para
 tu evaluación" con tilde en Home y "1 evaluación" en singular en Estadísticas. Android los
 igualó: el singular en `a26dc4d` y la tilde en la rama `chore/release-1.2.7` (Android PR #39, 1.2.7).
 
-**Referencia de paridad: Android `70cf187`** (incluye #31 ktlint/estilo y #32 nota de changelog,
-ninguno portable; e #33 arriba); iOS master la iguala desde `c2fbfa5` (merge de #26) más las dos
-divergencias anotadas.
+**Referencia de paridad: Android `2c28935`** (merge de #40, 1.2.7 más Crashlytics/Analytics solo en
+release). iOS master la iguala más las divergencias anotadas arriba y la brecha de UMP. De
+`70cf187..2c28935`: #34 UMP (brecha, arriba), #35 banner y recompensa (iOS #34), `ea1c5ac` anuncios
+ocultos en debug (iOS `-hideAds`, #40), `a26dc4d` y #39 textos (ya estaban en iOS), #38 URLs legales
+(iOS #44), #40 Firebase solo en release (iOS #46 nació así); el resto son docs y versiones.
 
 **Ojo al calcular brechas:** esa homologación se armó por números de PR y se le escaparon dos
 commits directos, sin PR: `e892b0f` y `e14192f`. Revisa siempre los commits directos además de los
@@ -255,7 +264,7 @@ merges:
 git -C /Volumes/Neko/AndroidStudioProjects/MTCQuiz log --first-parent --no-merges <sha-de-la-última-paridad>..origin/master
 ```
 
-Revisados hasta `70cf187`: los demás commits directos son docs, ids de AdMob y claves de build.
+Revisados hasta `2c28935`: los demás commits directos son docs, ids de AdMob y claves de build.
 
 **2. Build y tests** — ver [Build & Run](#build--run). Nada se compila "a nivel de app": se compila
 y se testea **por paquete**, con el scheme del paquete. `swift test` no sirve (SDK del simulador).
