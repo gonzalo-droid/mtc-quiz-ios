@@ -65,6 +65,7 @@ struct mtcquizApp: App {
     private let preferencesRepository = UserDefaultsPreferencesRepository()
     private let questionRepository = LocalQuestionRepository()
     private let imageResolver = LocalQuestionImageResolver()
+    private let reviewPrompter = ReviewPrompter()
     private let modelContainer: ModelContainer
     private let adsManager = GoogleAdsManager(
         bannerAdUnitID: bannerAdUnitID,
@@ -110,7 +111,8 @@ struct mtcquizApp: App {
                 imageResolver: imageResolver,
                 evaluationRepository: SwiftDataEvaluationRepository(modelContext: modelContainer.mainContext),
                 dismissedQuestionRepository: SwiftDataDismissedQuestionRepository(modelContext: modelContainer.mainContext),
-                adsManager: adsManager
+                adsManager: adsManager,
+                reviewPrompter: reviewPrompter
             )
         }
     }
@@ -124,6 +126,7 @@ private struct RootView: View {
     let evaluationRepository: SwiftDataEvaluationRepository
     let dismissedQuestionRepository: SwiftDataDismissedQuestionRepository
     let adsManager: GoogleAdsManager
+    let reviewPrompter: ReviewPrompter
     @State private var path = NavigationPath()
     /// Set when an interstitial actually ran; turned into the dialog the next time Detail is on
     /// screen, so the offer lands after the flow the ad interrupted instead of stacking a second
@@ -257,7 +260,8 @@ private struct RootView: View {
                             categoryId: categoryId,
                             evaluationId: evaluationId,
                             categoryRepository: categoryRepository,
-                            evaluationRepository: evaluationRepository
+                            evaluationRepository: evaluationRepository,
+                            reviewPrompter: reviewPrompter
                         ),
                         onFinish: {
                             // Stack here is [detail, evaluation, summary]; pop 2 to return to detail.

@@ -13,6 +13,11 @@ hace la app de iOS.
 
 ---
 
+> **Próxima versión (1.0.3): ficha nueva.** Nombre, subtítulo, palabras clave, texto promocional,
+> primer párrafo de la descripción y portada cambian según
+> [`2026-12-06-aso-plan.md`](2026-12-06-aso-plan.md#2-ficha-nueva-va-con-la-próxima-versión-103).
+> Lo de abajo es lo que se envió con la 1.0–1.0.2.
+
 ## Información de la app (todas las versiones)
 
 | Campo | Propuesta | Límite |
@@ -167,6 +172,20 @@ La 1.0.2 agrega Firebase Crashlytics y Analytics (solo en Release). Antes de env
    de soporte y la de marketing a `nekodojo.app` (ver la tabla del 2026-11-22).
 3. **Archivo:** `mtcquiz/GoogleService-Info.plist` tiene que estar en el disco local (no está en
    git), si no la app sale sin Firebase.
+
+## Decisiones (2026-12-06): ASO
+
+Plan completo en [`2026-12-06-aso-plan.md`](2026-12-06-aso-plan.md). Resumen de la ficha 1.0.3:
+
+| Campo | 1.0–1.0.2 | 1.0.3 |
+|---|---|---|
+| Nombre | MTCQuiz - Examen Brevete Perú | Examen Brevete MTC Perú 2026 |
+| Subtítulo | Simulacro examen de manejo MTC | Simulacro y Balotario Licencia |
+| Palabras clave | licencia,conducir,balotario,tránsito,… | `conducir,tránsito,reglas,señales,preguntas,teórico,chofer,moto,mototaxi,touring,A1,A2a,A2b,A3,B2` |
+
+- Solo español (México): el examen es solo de Perú, sin ficha en otros idiomas.
+- El texto promocional nuevo se puede cambiar ya, sin enviar versión.
+- La 1.0.3 pide valoración tras el segundo simulacro aprobado (`ReviewPrompter`).
 
 ## Estado en App Store Connect
 
