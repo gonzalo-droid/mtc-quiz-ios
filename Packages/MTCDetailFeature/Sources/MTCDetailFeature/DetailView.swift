@@ -8,17 +8,20 @@ public struct DetailView: View {
     private let onStartEvaluation: () -> Void
     private let onStudy: () -> Void
     private let onDownloadPDF: () -> Void
+    private let onCustomize: () -> Void
 
     public init(
         viewModel: DetailViewModel,
         onStartEvaluation: @escaping () -> Void,
         onStudy: @escaping () -> Void,
-        onDownloadPDF: @escaping () -> Void
+        onDownloadPDF: @escaping () -> Void,
+        onCustomize: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: viewModel)
         self.onStartEvaluation = onStartEvaluation
         self.onStudy = onStudy
         self.onDownloadPDF = onDownloadPDF
+        self.onCustomize = onCustomize
     }
 
     public var body: some View {
@@ -42,14 +45,17 @@ public struct DetailView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: onDownloadPDF) {
-                    Image(systemName: "book.fill")
+                // The exam facts below come from Personalización, so change them from here.
+                Button(action: onCustomize) {
+                    Image(systemName: "slider.horizontal.3")
                 }
-                .accessibilityLabel("Descargar PDF")
+                .accessibilityLabel("Personalizar simulacro")
             }
         }
-        .task {
-            await viewModel.load()
+        // onAppear, not task: coming back from Personalización must refresh the exam facts, and
+        // a pushed screen doesn't end this view's task.
+        .onAppear {
+            Task { await viewModel.load() }
         }
     }
 
@@ -110,6 +116,12 @@ public struct DetailView: View {
                     .padding(.vertical, 14)
             }
             .overlay(Capsule().stroke(MTCColor.primary, lineWidth: 1.3))
+
+            Button(action: onDownloadPDF) {
+                Label("Descargar PDF", systemImage: "book.fill")
+                    .font(MTCTypography.body)
+                    .foregroundStyle(MTCColor.primary)
+            }
         }
         .padding(.top, 8)
     }
@@ -164,7 +176,8 @@ private struct PreviewPreferencesRepository: PreferencesRepository {
         viewModel: DetailViewModel(categoryId: "1", categoryRepository: PreviewCategoryRepository(), preferencesRepository: PreviewPreferencesRepository()),
         onStartEvaluation: {},
         onStudy: {},
-        onDownloadPDF: {}
+        onDownloadPDF: {},
+        onCustomize: {}
     )
 }
 
@@ -173,6 +186,7 @@ private struct PreviewPreferencesRepository: PreferencesRepository {
         viewModel: DetailViewModel(categoryId: "no-such-id", categoryRepository: PreviewCategoryRepository(), preferencesRepository: PreviewPreferencesRepository()),
         onStartEvaluation: {},
         onStudy: {},
-        onDownloadPDF: {}
+        onDownloadPDF: {},
+        onCustomize: {}
     )
 }
