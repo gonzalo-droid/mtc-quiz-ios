@@ -19,14 +19,21 @@ func spanishSummaryDate(_ date: Date) -> String {
 
 public struct SummaryView: View {
     @State private var viewModel: SummaryViewModel
-    private let onFinish: () -> Void
+    private let onAnotherSimulacro: () -> Void
+    private let onBackToHome: () -> Void
 
     @State private var animatedPercentage: Double = 0
+    @State private var showAnswers = false
     @Environment(\.requestReview) private var requestReview
 
-    public init(viewModel: SummaryViewModel, onFinish: @escaping () -> Void) {
+    public init(
+        viewModel: SummaryViewModel,
+        onAnotherSimulacro: @escaping () -> Void,
+        onBackToHome: @escaping () -> Void
+    ) {
         _viewModel = State(initialValue: viewModel)
-        self.onFinish = onFinish
+        self.onAnotherSimulacro = onAnotherSimulacro
+        self.onBackToHome = onBackToHome
     }
 
     public var body: some View {
@@ -111,18 +118,39 @@ public struct SummaryView: View {
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 16))
 
-                Button(action: onFinish) {
-                    Text("Finalizar evaluación")
+                // A failed attempt leads with reviewing the mistakes; a pass, with another try.
+                VStack(spacing: 12) {
+                    if isApproved {
+                        resultButton("Otro simulacro", primary: true, action: onAnotherSimulacro)
+                        resultButton("Revisar respuestas", primary: false) { showAnswers = true }
+                    } else {
+                        resultButton("Revisar respuestas", primary: true) { showAnswers = true }
+                        resultButton("Otro simulacro", primary: false, action: onAnotherSimulacro)
+                    }
+                    Button("Volver al inicio", action: onBackToHome)
                         .font(MTCTypography.headline)
-                        .foregroundStyle(MTCColor.onPrimary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .foregroundStyle(MTCColor.primary)
+                        .padding(.vertical, 8)
                 }
-                .background(MTCColor.primary)
-                .clipShape(Capsule())
+                .sheet(isPresented: $showAnswers) {
+                    AnswersSheet(results: evaluation.questionResults)
+                }
             }
             .padding(16)
         }
+    }
+
+    private func resultButton(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(MTCTypography.headline)
+                .foregroundStyle(primary ? MTCColor.onPrimary : MTCColor.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(primary ? MTCColor.primary : Color.clear, in: Capsule())
+                .overlay(Capsule().stroke(MTCColor.primary, lineWidth: primary ? 0 : 1.3))
+        }
+        .buttonStyle(.plain)
     }
 
     private func statCard(value: Int, label: String) -> some View {
@@ -163,7 +191,8 @@ private struct PreviewCategoryRepository: CategoryRepository {
                     )
                 )
             ),
-            onFinish: {}
+            onAnotherSimulacro: {},
+            onBackToHome: {}
         )
     }
 }
@@ -181,7 +210,47 @@ private struct PreviewCategoryRepository: CategoryRepository {
                     )
                 )
             ),
-            onFinish: {}
+            onAnotherSimulacro: {},
+            onBackToHome: {}
         )
+    }
+}
+
+/// Each question of this attempt with the user's answer and, when it was wrong, the right one.
+private struct AnswersSheet: View {
+    let results: [MTCDomain.QuestionResult]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(Array(results.enumerated()), id: \.offset) { index, result in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: result.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .foregroundStyle(result.isCorrect ? MTCColor.correct : MTCColor.incorrect)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(index + 1). \(result.question)")
+                            .font(MTCTypography.body)
+                        Text("Tu respuesta: \(result.option.flatMap { $0.isEmpty ? nil : $0 } ?? "Sin responder")")
+                            .font(MTCTypography.caption)
+                            .foregroundStyle(result.isCorrect ? MTCColor.correct : MTCColor.incorrect)
+                        if !result.isCorrect, !result.correctAnswer.isEmpty {
+                            Text("Correcta: \(result.correctAnswer)")
+                                .font(MTCTypography.caption)
+                                .foregroundStyle(MTCColor.correct)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            .listStyle(.plain)
+            .navigationTitle("Revisar respuestas")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Listo") { dismiss() }
+                }
+            }
+        }
     }
 }

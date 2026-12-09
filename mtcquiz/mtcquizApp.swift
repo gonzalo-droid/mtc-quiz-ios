@@ -315,6 +315,7 @@ private struct RootView: View {
                     }
                 )
             case .summary(let categoryId, let evaluationId):
+                VStack(spacing: 0) {
                 SummaryView(
                     viewModel: SummaryViewModel(
                         categoryId: categoryId,
@@ -323,11 +324,21 @@ private struct RootView: View {
                         evaluationRepository: evaluationRepository,
                         reviewPrompter: reviewPrompter
                     ),
-                    onFinish: {
-                        // Stack here is [detail, evaluation, summary]; pop 2 to return to detail.
+                    onAnotherSimulacro: {
+                        // Stack here is [detail, evaluation, summary]: back to detail, then start
+                        // through the same interstitial gate as its own button.
                         path.wrappedValue.removeLast(2)
+                        adsManager.gateEvaluationStart { adWasShown in
+                            if adWasShown && offersPremium { pendingUpsell = true }
+                            path.wrappedValue.append(Route.evaluation(categoryId: categoryId))
+                        }
+                    },
+                    onBackToHome: {
+                        path.wrappedValue.removeLast(path.wrappedValue.count)
                     }
                 )
+                    BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
+                }
             case .terms:
                 LegalWebView(url: URL(string: "https://nekodojo.app/apps/mtcquiz/terms")!)
                     .navigationTitle("Términos y condiciones")
