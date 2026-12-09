@@ -5,7 +5,7 @@ public struct SummaryState: Equatable, Sendable {
     public var evaluation: MTCDomain.Evaluation?
     public var isLoading: Bool
     /// Set once by `load()` when `ReviewPrompter` says this result is the moment to ask for a
-    /// rating; the view makes the system request.
+    /// rating; the view makes the system request and calls `SummaryViewModel.reviewRequested()`.
     public var shouldRequestReview: Bool
 
     public init(

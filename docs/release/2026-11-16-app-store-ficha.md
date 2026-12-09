@@ -185,7 +185,9 @@ Plan completo en [`2026-12-06-aso-plan.md`](2026-12-06-aso-plan.md). Resumen de 
 
 - Solo español (México): el examen es solo de Perú, sin ficha en otros idiomas.
 - El texto promocional nuevo se puede cambiar ya, sin enviar versión.
-- La 1.0.3 pide valoración tras el segundo simulacro aprobado (`ReviewPrompter`).
+- Pedir valoración tras el segundo simulacro aprobado (`ReviewPrompter`) está en `master` desde el
+  PR #47 y sale con el próximo build que se archive. `master` sigue en 1.0.2 (8): si la 1.0.2 se
+  archiva desde ahí, ya la lleva; la ficha nueva sigue siendo para la 1.0.3.
 
 ## Estado en App Store Connect
 

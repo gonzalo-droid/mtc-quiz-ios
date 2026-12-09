@@ -47,9 +47,11 @@ public struct SummaryView: View {
             await viewModel.load()
             guard viewModel.state.shouldRequestReview else { return }
             // Let the 1 s score animation finish first, so the user sees "Aprobado" before the
-            // rating sheet covers it. Leaving the screen cancels the task and the request.
+            // rating sheet covers it. Leaving the screen cancels the task and the request, and
+            // the cooldown only starts once the request is really made.
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
+            viewModel.reviewRequested()
             requestReview()
         }
     }
