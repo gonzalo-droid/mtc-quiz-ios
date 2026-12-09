@@ -40,8 +40,6 @@ public struct ReviewErrorsView: View {
                 .listStyle(.plain)
             }
         }
-        .navigationTitle("Repaso de errores")
-        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }

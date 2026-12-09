@@ -70,9 +70,10 @@ container, no `@EnvironmentObject` graph and no DI framework — don't introduce
 `@MainActor @Observable public final class …ViewModel` exposing `private(set) var state`. Don't mix
 the two systems in one view.
 
-**Navigation** is a single `NavigationStack` with a `NavigationPath` in `RootView`, and every
-destination is a `case` of `Route` resolved in one `navigationDestination`. This mirrors Android's
-single `NavigationRoot.kt`. Popping is by count (`path.removeLast(2)` to skip the evaluation and its
+**Navigation** is a `TabView` in `RootView` with three tabs — Inicio, Progreso, Ajustes — like
+Android's `NavigationBar`. Inicio and Ajustes each own a `NavigationStack` (`path`,
+`settingsPath`); Progreso pushes nothing. Every destination is a `case` of `Route` resolved by one
+`destination(for:path:)`, which also hides the tab bar on every pushed screen, as Android does. Popping is by count (`path.removeLast(2)` to skip the evaluation and its
 summary) and the comments in `mtcquizApp.swift` state the stack shape at each call site — keep them
 true if the stack changes.
 

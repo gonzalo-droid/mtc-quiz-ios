@@ -34,8 +34,6 @@ public struct StatsView: View {
                 }
             }
         }
-        .navigationTitle("Estadísticas")
-        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }
