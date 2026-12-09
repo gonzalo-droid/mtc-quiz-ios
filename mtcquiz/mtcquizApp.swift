@@ -315,6 +315,7 @@ private struct RootView: View {
                     }
                 )
             case .summary(let categoryId, let evaluationId):
+                VStack(spacing: 0) {
                 SummaryView(
                     viewModel: SummaryViewModel(
                         categoryId: categoryId,
@@ -336,6 +337,8 @@ private struct RootView: View {
                         path.wrappedValue.removeLast(path.wrappedValue.count)
                     }
                 )
+                    BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
+                }
             case .terms:
                 LegalWebView(url: URL(string: "https://nekodojo.app/apps/mtcquiz/terms")!)
                     .navigationTitle("Términos y condiciones")
