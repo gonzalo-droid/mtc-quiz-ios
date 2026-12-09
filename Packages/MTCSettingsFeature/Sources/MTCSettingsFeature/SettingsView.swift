@@ -13,8 +13,6 @@ public struct SettingsView: View {
     private let onCustomize: () -> Void
     /// `nil` hides the premium row: the app passes `nil` while it has nothing to sell.
     private let onPremium: (() -> Void)?
-    private let onStats: () -> Void
-    private let onHistory: () -> Void
     private let onTerms: () -> Void
     private let onPrivacy: () -> Void
     private let onTramites: () -> Void
@@ -26,8 +24,6 @@ public struct SettingsView: View {
         isPremium: Bool,
         onCustomize: @escaping () -> Void,
         onPremium: (() -> Void)?,
-        onStats: @escaping () -> Void,
-        onHistory: @escaping () -> Void,
         onTerms: @escaping () -> Void,
         onPrivacy: @escaping () -> Void,
         onTramites: @escaping () -> Void
@@ -36,8 +32,6 @@ public struct SettingsView: View {
         self.isPremium = isPremium
         self.onCustomize = onCustomize
         self.onPremium = onPremium
-        self.onStats = onStats
-        self.onHistory = onHistory
         self.onTerms = onTerms
         self.onPrivacy = onPrivacy
         self.onTramites = onTramites
@@ -46,20 +40,19 @@ public struct SettingsView: View {
     public var body: some View {
         // Same sections, order and wording as Android's ConfigurationScreen.
         List {
-            Section("Mi progreso") {
-                row("Estadísticas", systemImage: "chart.bar.fill", action: onStats)
-                row("Historial de evaluaciones", systemImage: "clock.arrow.circlepath", action: onHistory)
-            }
-
             Section("Configuración") {
-                Picker(selection: themeModeBinding) {
-                    Text("Sistema").tag("system")
-                    Text("Claro").tag("light")
-                    Text("Oscuro").tag("dark")
-                } label: {
+                // Segmented, like Android: the three choices are visible at once.
+                VStack(alignment: .leading, spacing: 10) {
                     rowLabel("Apariencia", systemImage: "circle.lefthalf.filled")
+                    Picker("Apariencia", selection: themeModeBinding) {
+                        Text("Sistema").tag("system")
+                        Text("Claro").tag("light")
+                        Text("Oscuro").tag("dark")
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.menu)
+                .padding(.vertical, 4)
                 row("Personalización", systemImage: "slider.horizontal.3", action: onCustomize)
                 premiumRow
             }
@@ -87,7 +80,7 @@ public struct SettingsView: View {
             }
             .listRowBackground(Color.clear)
         }
-        .navigationTitle("Configuraciones")
+        .navigationTitle("Ajustes")
         .task {
             await viewModel.load()
         }
@@ -211,8 +204,6 @@ private struct PreviewPreferencesRepository: PreferencesRepository {
             isPremium: false,
             onCustomize: {},
             onPremium: {},
-            onStats: {},
-            onHistory: {},
             onTerms: {},
             onPrivacy: {},
             onTramites: {}
@@ -227,8 +218,6 @@ private struct PreviewPreferencesRepository: PreferencesRepository {
             isPremium: true,
             onCustomize: {},
             onPremium: {},
-            onStats: {},
-            onHistory: {},
             onTerms: {},
             onPrivacy: {},
             onTramites: {}

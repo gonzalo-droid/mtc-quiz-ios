@@ -5,7 +5,6 @@ import MTCDesignSystem
 public struct HomeView: View {
     @State private var viewModel: HomeViewModel
     private let onSelectCategory: (MTCDomain.Category) -> Void
-    private let onOpenSettings: () -> Void
     /// `nil` hides the crown: the app passes `nil` while it has nothing to sell.
     private let onOpenPremium: (() -> Void)?
     private let isPremium: Bool
@@ -14,13 +13,11 @@ public struct HomeView: View {
         viewModel: HomeViewModel,
         isPremium: Bool,
         onSelectCategory: @escaping (MTCDomain.Category) -> Void,
-        onOpenSettings: @escaping () -> Void,
         onOpenPremium: (() -> Void)?
     ) {
         _viewModel = State(initialValue: viewModel)
         self.isPremium = isPremium
         self.onSelectCategory = onSelectCategory
-        self.onOpenSettings = onOpenSettings
         self.onOpenPremium = onOpenPremium
     }
 
@@ -72,12 +69,6 @@ public struct HomeView: View {
                     }
                     .accessibilityLabel("Premium")
                 }
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: onOpenSettings) {
-                    Image(systemName: "line.3.horizontal")
-                }
-                .accessibilityLabel("Configuraciones")
             }
         }
     }
@@ -152,7 +143,6 @@ private let previewCategories: [MTCDomain.Category] = [
         ),
         isPremium: false,
         onSelectCategory: { _ in },
-        onOpenSettings: {},
         onOpenPremium: {}
     )
 }
@@ -165,7 +155,6 @@ private let previewCategories: [MTCDomain.Category] = [
         ),
         isPremium: false,
         onSelectCategory: { _ in },
-        onOpenSettings: {},
         onOpenPremium: {}
     )
 }
@@ -179,8 +168,7 @@ private let previewCategories: [MTCDomain.Category] = [
             ),
             isPremium: true,
             onSelectCategory: { _ in },
-            onOpenSettings: {},
-            onOpenPremium: {}
+                onOpenPremium: {}
         )
     }
 }

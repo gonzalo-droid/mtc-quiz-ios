@@ -118,6 +118,10 @@ struct mtcquizApp: App {
     }
 }
 
+private enum AppTab: Hashable {
+    case home, progress, settings
+}
+
 private struct RootView: View {
     let categoryRepository: LocalCategoryRepository
     let preferencesRepository: UserDefaultsPreferencesRepository
@@ -127,7 +131,10 @@ private struct RootView: View {
     let dismissedQuestionRepository: SwiftDataDismissedQuestionRepository
     let adsManager: GoogleAdsManager
     let reviewPrompter: ReviewPrompter
+    @State private var tab: AppTab = .home
+    /// One stack per tab that pushes screens; Progreso pushes none.
     @State private var path = NavigationPath()
+    @State private var settingsPath = NavigationPath()
     /// Set when an interstitial actually ran; turned into the dialog the next time Detail is on
     /// screen, so the offer lands after the flow the ad interrupted instead of stacking a second
     /// modal on top of it. Android sets its dialog flag in the same callback, with the same effect.
@@ -146,203 +153,207 @@ private struct RootView: View {
 
     @ViewBuilder
     private var content: some View {
-        NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                HomeView(
-                    viewModel: HomeViewModel(
-                        categoryRepository: categoryRepository,
-                        preferencesRepository: preferencesRepository
-                    ),
-                    isPremium: isPremiumUser(),
-                    onSelectCategory: { category in
-                        path.append(Route.detail(categoryId: category.id))
-                    },
-                    onOpenSettings: {
-                        path.append(Route.settings)
-                    },
-                    onOpenPremium: offersPremium ? { path.append(Route.premium) } : nil
-                )
-                BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
-            }
-            .task {
-                guard showsAds else { return }
-                await TrackingConsentCoordinator.requestConsentAndStartAds()
-                adsManager.preloadPdfRewarded()
-                adsManager.preloadEvaluationInterstitial()
-            }
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                case .detail(let categoryId):
-                    VStack(spacing: 0) {
-                    DetailView(
-                        viewModel: DetailViewModel(categoryId: categoryId, categoryRepository: categoryRepository),
-                        onStartEvaluation: {
-                            adsManager.gateEvaluationStart { adWasShown in
-                                if adWasShown && offersPremium { pendingUpsell = true }
-                                path.append(Route.evaluation(categoryId: categoryId))
-                            }
-                        },
-                        onStudy: {
-                            path.append(Route.questionReview(categoryId: categoryId))
-                        },
-                        // Opening the PDF is free: the rewarded ad belongs to the download
-                        // action inside the PDF screen, as on Android.
-                        onDownloadPDF: {
-                            path.append(Route.pdf(categoryId: categoryId))
-                        },
-                        onOpenSettings: {
-                            path.append(Route.settings)
-                        }
-                    )
-                        BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
-                    }
-                    .onAppear {
-                        if pendingUpsell {
-                            pendingUpsell = false
-                            showUpsell = true
-                        }
-                    }
-                    .premiumUpsell(isPresented: $showUpsell) { path.append(Route.premium) }
-                case .questionReview(let categoryId):
-                    // The list has 16 pt of padding on each side.
-                    InlineBannerAdsHost(adUnitID: studyBannerAdUnitID, horizontalInset: 32) { banners in
-                        QuestionReviewView(
-                            viewModel: QuestionReviewViewModel(
-                                categoryId: categoryId,
-                                categoryRepository: categoryRepository,
-                                questionRepository: questionRepository
-                            ),
-                            imageResolver: imageResolver,
-                            bannerInterval: hidesAds() ? 0 : studyBannerInterval
-                        ) { slot in
-                            InlineBannerAdSlot(banners: banners, slot: slot)
-                        }
-                    }
-                case .pdf(let categoryId):
-                    PDFScreenView(
-                        viewModel: PDFViewModel(
-                            categoryId: categoryId,
+        TabView(selection: $tab) {
+            NavigationStack(path: $path) {
+                VStack(spacing: 0) {
+                    HomeView(
+                        viewModel: HomeViewModel(
                             categoryRepository: categoryRepository,
-                            isRewardedAdReady: { adsManager.isPdfRewardedReady },
-                            showRewardedAd: { completion in
-                                // A failure to show is not the user's fault: only closing the
-                                // ad early holds the download back.
-                                adsManager.showPdfRewarded { completion($0 != .skipped) }
-                            }
-                        ),
-                        // Android's "Descargar sin anuncios con Premium" in the rewarded prompt;
-                        // it replaces the "¿Cansado de los anuncios?" that followed the old
-                        // PDF interstitial.
-                        onGoToPremium: offersPremium ? { path.append(Route.premium) } : nil
-                    )
-                case .evaluation(let categoryId):
-                    QuizView(
-                        viewModel: QuizViewModel(
-                            categoryId: categoryId,
-                            categoryRepository: categoryRepository,
-                            questionRepository: questionRepository,
-                            evaluationRepository: evaluationRepository,
                             preferencesRepository: preferencesRepository
                         ),
-                        imageResolver: imageResolver,
-                        preferencesRepository: preferencesRepository,
-                        onCancel: {
-                            // Stack here is [detail, evaluation]; pop 1 to return to detail.
-                            path.removeLast()
-                        },
-                        onFinished: { evaluationId in
-                            path.append(Route.summary(categoryId: categoryId, evaluationId: evaluationId))
-                        }
-                    )
-                case .summary(let categoryId, let evaluationId):
-                    SummaryView(
-                        viewModel: SummaryViewModel(
-                            categoryId: categoryId,
-                            evaluationId: evaluationId,
-                            categoryRepository: categoryRepository,
-                            evaluationRepository: evaluationRepository,
-                            reviewPrompter: reviewPrompter
-                        ),
-                        onFinish: {
-                            // Stack here is [detail, evaluation, summary]; pop 2 to return to detail.
-                            path.removeLast(2)
-                        }
-                    )
-                case .settings:
-                    SettingsView(
-                        viewModel: SettingsViewModel(preferencesRepository: preferencesRepository),
                         isPremium: isPremiumUser(),
-                        onCustomize: {
-                            path.append(Route.customize)
+                        onSelectCategory: { category in
+                            path.append(Route.detail(categoryId: category.id))
                         },
-                        onPremium: offersPremium ? { path.append(Route.premium) } : nil,
-                        onStats: {
-                            path.append(Route.stats)
-                        },
-                        onHistory: {
-                            path.append(Route.history)
-                        },
-                        onTerms: {
-                            path.append(Route.terms)
-                        },
-                        onPrivacy: {
-                            path.append(Route.privacy)
-                        },
-                        onTramites: {
-                            path.append(Route.tramites)
-                        }
+                        onOpenPremium: offersPremium ? { path.append(Route.premium) } : nil
                     )
-                case .terms:
-                    LegalWebView(url: URL(string: "https://nekodojo.app/apps/mtcquiz/terms")!)
-                        .navigationTitle("Términos y condiciones")
-                        .navigationBarTitleDisplayMode(.inline)
-                case .privacy:
-                    LegalWebView(url: URL(string: "https://nekodojo.app/apps/mtcquiz/privacy")!)
-                        .navigationTitle("Política de privacidad")
-                        .navigationBarTitleDisplayMode(.inline)
-                case .tramites:
-                    // Same gob.pe page as Android's TarifasScreen: the real procedure for getting
-                    // the licence by sitting the rules exam.
-                    LegalWebView(url: URL(string: "https://www.gob.pe/196-obtener-licencia-de-conducir-brevete-por-primera-vez-rendir-examen-de-reglas-de-transito-para-obtener-licencia-de-conducir-brevete")!)
-                        .navigationTitle("Trámites asociados")
-                        .navigationBarTitleDisplayMode(.inline)
-                case .stats:
-                    StatsView(viewModel: StatsViewModel(evaluationRepository: evaluationRepository))
-                case .history:
-                    HistoryView(
-                        viewModel: HistoryViewModel(evaluationRepository: evaluationRepository),
-                        onReviewErrors: {
-                            path.append(Route.errorReview)
-                        }
-                    )
-                case .errorReview:
-                    ReviewErrorsView(
-                        viewModel: ReviewErrorsViewModel(
-                            evaluationRepository: evaluationRepository,
-                            dismissedQuestionRepository: dismissedQuestionRepository
-                        )
-                    )
-                case .customize:
-                    CustomizeView(
-                        viewModel: CustomizeViewModel(preferencesRepository: preferencesRepository)
-                    )
-                case .premium:
-                    PremiumView(
-                        viewModel: PremiumViewModel(isPremium: isPremiumUser),
-                        onBack: {
-                            path.removeLast()
-                        },
-                        onTerms: {
-                            path.append(Route.terms)
-                        },
-                        onPrivacy: {
-                            path.append(Route.privacy)
-                        }
-                    )
+                    BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
                 }
+                .task {
+                    guard showsAds else { return }
+                    await TrackingConsentCoordinator.requestConsentAndStartAds()
+                    adsManager.preloadPdfRewarded()
+                    adsManager.preloadEvaluationInterstitial()
+                }
+                .navigationDestination(for: Route.self) { destination(for: $0, path: $path) }
+            }
+            .tabItem { Label("Inicio", systemImage: "house") }
+            .tag(AppTab.home)
+
+            NavigationStack {
+                ProgressTabView(
+                    stats: StatsViewModel(evaluationRepository: evaluationRepository),
+                    history: HistoryViewModel(evaluationRepository: evaluationRepository),
+                    errors: ReviewErrorsViewModel(
+                        evaluationRepository: evaluationRepository,
+                        dismissedQuestionRepository: dismissedQuestionRepository
+                    )
+                )
+            }
+            .tabItem { Label("Progreso", systemImage: "chart.bar") }
+            .tag(AppTab.progress)
+
+            NavigationStack(path: $settingsPath) {
+                SettingsView(
+                    viewModel: SettingsViewModel(preferencesRepository: preferencesRepository),
+                    isPremium: isPremiumUser(),
+                    onCustomize: {
+                        settingsPath.append(Route.customize)
+                    },
+                    onPremium: offersPremium ? { settingsPath.append(Route.premium) } : nil,
+                    onTerms: {
+                        settingsPath.append(Route.terms)
+                    },
+                    onPrivacy: {
+                        settingsPath.append(Route.privacy)
+                    },
+                    onTramites: {
+                        settingsPath.append(Route.tramites)
+                    }
+                )
+                .navigationDestination(for: Route.self) { destination(for: $0, path: $settingsPath) }
+            }
+            .tabItem { Label("Ajustes", systemImage: "gearshape") }
+            .tag(AppTab.settings)
+        }
+        // The brand indigo, as on Android, instead of the system blue.
+        .tint(MTCColor.primary)
+        .preferredColorScheme(colorScheme(for: themeModeRaw))
+    }
+
+    /// Every pushed screen, for whichever tab's stack pushed it. The tab bar hides on all of them,
+    /// as on Android: a simulacro, the study list and the PDF stay full screen.
+    @ViewBuilder
+    private func destination(for route: Route, path: Binding<NavigationPath>) -> some View {
+        Group {
+            switch route {
+            case .detail(let categoryId):
+                VStack(spacing: 0) {
+                DetailView(
+                    viewModel: DetailViewModel(categoryId: categoryId, categoryRepository: categoryRepository),
+                    onStartEvaluation: {
+                        adsManager.gateEvaluationStart { adWasShown in
+                            if adWasShown && offersPremium { pendingUpsell = true }
+                            path.wrappedValue.append(Route.evaluation(categoryId: categoryId))
+                        }
+                    },
+                    onStudy: {
+                        path.wrappedValue.append(Route.questionReview(categoryId: categoryId))
+                    },
+                    // Opening the PDF is free: the rewarded ad belongs to the download
+                    // action inside the PDF screen, as on Android.
+                    onDownloadPDF: {
+                        path.wrappedValue.append(Route.pdf(categoryId: categoryId))
+                    }
+                )
+                    BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
+                }
+                .onAppear {
+                    if pendingUpsell {
+                        pendingUpsell = false
+                        showUpsell = true
+                    }
+                }
+                .premiumUpsell(isPresented: $showUpsell) { path.wrappedValue.append(Route.premium) }
+            case .questionReview(let categoryId):
+                // The list has 16 pt of padding on each side.
+                InlineBannerAdsHost(adUnitID: studyBannerAdUnitID, horizontalInset: 32) { banners in
+                    QuestionReviewView(
+                        viewModel: QuestionReviewViewModel(
+                            categoryId: categoryId,
+                            categoryRepository: categoryRepository,
+                            questionRepository: questionRepository
+                        ),
+                        imageResolver: imageResolver,
+                        bannerInterval: hidesAds() ? 0 : studyBannerInterval
+                    ) { slot in
+                        InlineBannerAdSlot(banners: banners, slot: slot)
+                    }
+                }
+            case .pdf(let categoryId):
+                PDFScreenView(
+                    viewModel: PDFViewModel(
+                        categoryId: categoryId,
+                        categoryRepository: categoryRepository,
+                        isRewardedAdReady: { adsManager.isPdfRewardedReady },
+                        showRewardedAd: { completion in
+                            // A failure to show is not the user's fault: only closing the
+                            // ad early holds the download back.
+                            adsManager.showPdfRewarded { completion($0 != .skipped) }
+                        }
+                    ),
+                    // Android's "Descargar sin anuncios con Premium" in the rewarded prompt;
+                    // it replaces the "¿Cansado de los anuncios?" that followed the old
+                    // PDF interstitial.
+                    onGoToPremium: offersPremium ? { path.wrappedValue.append(Route.premium) } : nil
+                )
+            case .evaluation(let categoryId):
+                QuizView(
+                    viewModel: QuizViewModel(
+                        categoryId: categoryId,
+                        categoryRepository: categoryRepository,
+                        questionRepository: questionRepository,
+                        evaluationRepository: evaluationRepository,
+                        preferencesRepository: preferencesRepository
+                    ),
+                    imageResolver: imageResolver,
+                    preferencesRepository: preferencesRepository,
+                    onCancel: {
+                        // Stack here is [detail, evaluation]; pop 1 to return to detail.
+                        path.wrappedValue.removeLast()
+                    },
+                    onFinished: { evaluationId in
+                        path.wrappedValue.append(Route.summary(categoryId: categoryId, evaluationId: evaluationId))
+                    }
+                )
+            case .summary(let categoryId, let evaluationId):
+                SummaryView(
+                    viewModel: SummaryViewModel(
+                        categoryId: categoryId,
+                        evaluationId: evaluationId,
+                        categoryRepository: categoryRepository,
+                        evaluationRepository: evaluationRepository,
+                        reviewPrompter: reviewPrompter
+                    ),
+                    onFinish: {
+                        // Stack here is [detail, evaluation, summary]; pop 2 to return to detail.
+                        path.wrappedValue.removeLast(2)
+                    }
+                )
+            case .terms:
+                LegalWebView(url: URL(string: "https://nekodojo.app/apps/mtcquiz/terms")!)
+                    .navigationTitle("Términos y condiciones")
+                    .navigationBarTitleDisplayMode(.inline)
+            case .privacy:
+                LegalWebView(url: URL(string: "https://nekodojo.app/apps/mtcquiz/privacy")!)
+                    .navigationTitle("Política de privacidad")
+                    .navigationBarTitleDisplayMode(.inline)
+            case .tramites:
+                // Same gob.pe page as Android's TarifasScreen: the real procedure for getting
+                // the licence by sitting the rules exam.
+                LegalWebView(url: URL(string: "https://www.gob.pe/196-obtener-licencia-de-conducir-brevete-por-primera-vez-rendir-examen-de-reglas-de-transito-para-obtener-licencia-de-conducir-brevete")!)
+                    .navigationTitle("Trámites asociados")
+                    .navigationBarTitleDisplayMode(.inline)
+            case .customize:
+                CustomizeView(
+                    viewModel: CustomizeViewModel(preferencesRepository: preferencesRepository)
+                )
+            case .premium:
+                PremiumView(
+                    viewModel: PremiumViewModel(isPremium: isPremiumUser),
+                    onBack: {
+                        path.wrappedValue.removeLast()
+                    },
+                    onTerms: {
+                        path.wrappedValue.append(Route.terms)
+                    },
+                    onPrivacy: {
+                        path.wrappedValue.append(Route.privacy)
+                    }
+                )
             }
         }
-        .preferredColorScheme(colorScheme(for: themeModeRaw))
+        .toolbar(.hidden, for: .tabBar)
     }
 
     private func colorScheme(for mode: String) -> ColorScheme? {

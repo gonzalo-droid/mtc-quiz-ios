@@ -4,11 +4,9 @@ import MTCDesignSystem
 
 public struct HistoryView: View {
     @State private var viewModel: HistoryViewModel
-    private let onReviewErrors: () -> Void
 
-    public init(viewModel: HistoryViewModel, onReviewErrors: @escaping () -> Void) {
+    public init(viewModel: HistoryViewModel) {
         _viewModel = State(initialValue: viewModel)
-        self.onReviewErrors = onReviewErrors
     }
 
     public var body: some View {
@@ -24,16 +22,6 @@ public struct HistoryView: View {
                         .listRowSeparator(.hidden)
                 }
                 .listStyle(.plain)
-            }
-        }
-        .navigationTitle("Historial")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: onReviewErrors) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                }
-                .accessibilityLabel("Repasar errores")
             }
         }
         .task {
@@ -110,8 +98,7 @@ private struct EvaluationHistoryCard: View {
                     totalCorrect: 4, totalIncorrect: 6, totalQuestions: 10,
                     outcome: .rejected, date: Date().addingTimeInterval(-86400)
                 ),
-            ])),
-            onReviewErrors: {}
+            ]))
         )
     }
 }
@@ -119,8 +106,7 @@ private struct EvaluationHistoryCard: View {
 #Preview("Vacío") {
     NavigationStack {
         HistoryView(
-            viewModel: HistoryViewModel(evaluationRepository: PreviewEvaluationRepository(evaluations: [])),
-            onReviewErrors: {}
+            viewModel: HistoryViewModel(evaluationRepository: PreviewEvaluationRepository(evaluations: []))
         )
     }
 }
