@@ -19,7 +19,7 @@ public struct ReviewErrorsView: View {
             } else {
                 List {
                     Section {
-                        Text("\(viewModel.state.frequentErrors.count) preguntas frecuentes — desliza para descartar")
+                        Text("Preguntas que fallaste 3 o más veces en tus simulacros. Desliza una para marcarla como aprendida.")
                             .font(MTCTypography.caption)
                             .foregroundStyle(.secondary)
                             .listRowSeparator(.hidden)
