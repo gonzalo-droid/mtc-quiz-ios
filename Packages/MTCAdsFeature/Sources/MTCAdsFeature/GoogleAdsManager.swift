@@ -53,8 +53,8 @@ public final class GoogleAdsManager: AdsManaging {
 
     public var isPdfRewardedReady: Bool { !isPremium() && pdfRewarded != nil }
 
-    /// Waits for in-flight transitions first: it is shown from the button of the "Descarga gratis
-    /// con un anuncio" alert, which is still dismissing at that moment.
+    /// Waits for in-flight transitions first: it is shown from the button of the "Descarga con un
+    /// anuncio" alert, which is still dismissing at that moment.
     public func showPdfRewarded(onResult: @escaping (RewardedOutcome) -> Void) {
         guard !isPremium(), let ad = pdfRewarded else {
             onResult(.unavailable)

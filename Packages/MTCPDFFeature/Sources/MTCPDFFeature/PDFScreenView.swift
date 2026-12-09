@@ -37,7 +37,7 @@ public struct PDFScreenView: View {
                     }
                     // AdMob requires the user to choose the rewarded ad and know what it earns.
                     .alert(
-                        "Descarga gratis con un anuncio",
+                        "Descarga con un anuncio",
                         isPresented: binding(\.isRewardPromptPresented, viewModel.setRewardPromptPresented)
                     ) {
                         Button("Ver anuncio y descargar") { viewModel.watchAdTapped() }
