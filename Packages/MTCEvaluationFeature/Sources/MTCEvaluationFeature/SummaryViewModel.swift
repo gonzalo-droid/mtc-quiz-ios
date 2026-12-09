@@ -38,4 +38,9 @@ public final class SummaryViewModel {
             shouldRequestReview: loaded.map { reviewPrompter?.shouldRequestReview(after: $0) ?? false } ?? false
         )
     }
+
+    /// The view is making the rating request now: start the prompter's cooldown.
+    public func reviewRequested() {
+        reviewPrompter?.recordReviewRequested()
+    }
 }

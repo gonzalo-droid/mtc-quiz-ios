@@ -32,8 +32,9 @@ public final class ReviewPrompter {
         self.cooldownDays = cooldownDays
     }
 
-    /// Records a finished evaluation and answers whether to ask for a rating now. Returning
-    /// `true` also stamps the prompt date, so the caller must actually make the request.
+    /// Records a finished evaluation and answers whether to ask for a rating now. It does not
+    /// start the cooldown: call `recordReviewRequested()` when the request is actually made, so
+    /// leaving the screen before it doesn't cost the next 120 days.
     /// Calling it twice for the same evaluation (the summary loads again) counts it once.
     public func shouldRequestReview(after evaluation: MTCDomain.Evaluation) -> Bool {
         guard evaluation.outcome == .approved else { return false }
@@ -48,7 +49,11 @@ public final class ReviewPrompter {
            now().timeIntervalSince(last) < TimeInterval(cooldownDays) * 86_400 {
             return false
         }
-        defaults.set(now(), forKey: Self.lastPromptDateKey)
         return true
+    }
+
+    /// Starts the cooldown. Call it right when the system request is made.
+    public func recordReviewRequested() {
+        defaults.set(now(), forKey: Self.lastPromptDateKey)
     }
 }

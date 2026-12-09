@@ -80,6 +80,9 @@ true if the stack changes.
 - SwiftData `ModelContainer` for `EvaluationRecord` and `DismissedQuestionRecord`, built in
   `mtcquizApp.init()`.
 - `UserDefaultsPreferencesRepository` for evaluation settings.
+- `ReviewPrompter` (`MTCEvaluationFeature`) in `UserDefaults` under `review_prompt_*`: when to ask
+  for an App Store rating. Not settings, so not in the parity table of preference keys, and no
+  Android counterpart.
 - `@AppStorage` directly in `RootView` for `theme_mode` and `onboarding_shown`.
 
 **Firebase**: Crashlytics + Analytics only (SPM `firebase-ios-sdk` on the app target, not in a

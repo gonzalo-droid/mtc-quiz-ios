@@ -3,18 +3,23 @@ import Testing
 import MTCDomain
 @testable import MTCEvaluationFeature
 
-@Suite @MainActor struct ReviewPrompterTests {
+/// A class, not a struct, so `deinit` can delete each test's UserDefaults suite: tests run in
+/// parallel, so each needs its own, and without cleanup every run leaves a plist behind.
+@Suite @MainActor final class ReviewPrompterTests {
     private final class Clock {
         var date = Date(timeIntervalSince1970: 1_800_000_000)
     }
 
+    private let suiteName = "ReviewPrompterTests-\(UUID().uuidString)"
     private let defaults: UserDefaults
     private let clock = Clock()
 
     init() {
-        let suite = "ReviewPrompterTests-\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
+        defaults = UserDefaults(suiteName: suiteName)!
+    }
+
+    deinit {
+        defaults.removePersistentDomain(forName: suiteName)
     }
 
     private func makePrompter() -> ReviewPrompter {
@@ -49,6 +54,7 @@ import MTCDomain
         let prompter = makePrompter()
         _ = prompter.shouldRequestReview(after: approved("a"))
         #expect(prompter.shouldRequestReview(after: approved("b")))
+        prompter.recordReviewRequested()
 
         clock.date.addTimeInterval(119 * 86_400)
         #expect(!prompter.shouldRequestReview(after: approved("c")))
@@ -57,15 +63,25 @@ import MTCDomain
         #expect(prompter.shouldRequestReview(after: approved("d")))
     }
 
+    /// The user left the summary before the 2 s delay, so the request was never made: the next
+    /// approval asks again instead of waiting out a cooldown nobody saw.
+    @Test func aRequestNeverMadeStartsNoCooldown() {
+        let prompter = makePrompter()
+        _ = prompter.shouldRequestReview(after: approved("a"))
+        #expect(prompter.shouldRequestReview(after: approved("b")))
+        #expect(prompter.shouldRequestReview(after: approved("c")))
+    }
+
     @Test func stateSurvivesANewInstance() {
         _ = makePrompter().shouldRequestReview(after: approved("a"))
         #expect(makePrompter().shouldRequestReview(after: approved("b")))
+        makePrompter().recordReviewRequested()
+        #expect(!makePrompter().shouldRequestReview(after: approved("c")))
     }
 
     @Test func summaryLoadFlagsTheReviewWhenThePrompterSaysSo() async {
         let repository = FakeEvaluationRepository()
-        await repository.save(approved("a"))
-        await repository.save(approved("b"))
+        for id in ["a", "b", "c"] { await repository.save(approved(id)) }
         let prompter = makePrompter()
 
         func summary(_ id: String) -> SummaryViewModel {
@@ -84,6 +100,12 @@ import MTCDomain
         let second = summary("b")
         await second.load()
         #expect(second.state.shouldRequestReview == true)
+
+        // Making the request is what starts the cooldown.
+        second.reviewRequested()
+        let third = summary("c")
+        await third.load()
+        #expect(third.state.shouldRequestReview == false)
     }
 
     @Test func summaryWithoutPrompterNeverFlags() async {
@@ -96,5 +118,6 @@ import MTCDomain
         )
         await viewModel.load()
         #expect(viewModel.state.shouldRequestReview == false)
+        viewModel.reviewRequested() // no prompter: a no-op, not a crash
     }
 }
