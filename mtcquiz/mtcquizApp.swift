@@ -159,7 +159,8 @@ private struct RootView: View {
                     HomeView(
                         viewModel: HomeViewModel(
                             categoryRepository: categoryRepository,
-                            preferencesRepository: preferencesRepository
+                            preferencesRepository: preferencesRepository,
+                            evaluationRepository: evaluationRepository
                         ),
                         isPremium: isPremiumUser(),
                         onSelectCategory: { category in
@@ -230,7 +231,11 @@ private struct RootView: View {
             case .detail(let categoryId):
                 VStack(spacing: 0) {
                 DetailView(
-                    viewModel: DetailViewModel(categoryId: categoryId, categoryRepository: categoryRepository),
+                    viewModel: DetailViewModel(
+                        categoryId: categoryId,
+                        categoryRepository: categoryRepository,
+                        preferencesRepository: preferencesRepository
+                    ),
                     onStartEvaluation: {
                         adsManager.gateEvaluationStart { adWasShown in
                             if adWasShown && offersPremium { pendingUpsell = true }
@@ -244,6 +249,9 @@ private struct RootView: View {
                     // action inside the PDF screen, as on Android.
                     onDownloadPDF: {
                         path.wrappedValue.append(Route.pdf(categoryId: categoryId))
+                    },
+                    onCustomize: {
+                        path.wrappedValue.append(Route.customize)
                     }
                 )
                     BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())

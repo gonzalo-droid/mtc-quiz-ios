@@ -8,17 +8,20 @@ public struct DetailView: View {
     private let onStartEvaluation: () -> Void
     private let onStudy: () -> Void
     private let onDownloadPDF: () -> Void
+    private let onCustomize: () -> Void
 
     public init(
         viewModel: DetailViewModel,
         onStartEvaluation: @escaping () -> Void,
         onStudy: @escaping () -> Void,
-        onDownloadPDF: @escaping () -> Void
+        onDownloadPDF: @escaping () -> Void,
+        onCustomize: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: viewModel)
         self.onStartEvaluation = onStartEvaluation
         self.onStudy = onStudy
         self.onDownloadPDF = onDownloadPDF
+        self.onCustomize = onCustomize
     }
 
     public var body: some View {
@@ -40,8 +43,19 @@ public struct DetailView: View {
             }
             .padding(16)
         }
-        .task {
-            await viewModel.load()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // The exam facts below come from Personalización, so change them from here.
+                Button(action: onCustomize) {
+                    Image(systemName: "slider.horizontal.3")
+                }
+                .accessibilityLabel("Personalizar simulacro")
+            }
+        }
+        // onAppear, not task: coming back from Personalización must refresh the exam facts, and
+        // a pushed screen doesn't end this view's task.
+        .onAppear {
+            Task { await viewModel.load() }
         }
     }
 
@@ -75,9 +89,17 @@ public struct DetailView: View {
         .background(Color(.secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
 
+        // What the simulacro will be like, so the screen says more than its buttons.
+        HStack(spacing: 12) {
+            examFact("\(viewModel.state.numberOfQuestions)", label: "preguntas")
+            examFact("\(viewModel.state.minutes)", label: "min de duración")
+            examFact("\(viewModel.state.passPercentage) %", label: "para aprobar")
+        }
+        .fixedSize(horizontal: false, vertical: true)
+
         VStack(spacing: 12) {
             Button(action: onStartEvaluation) {
-                Text("Iniciar evaluación")
+                Text("Iniciar simulacro")
                     .font(MTCTypography.headline)
                     .foregroundStyle(MTCColor.onPrimary)
                     .frame(maxWidth: .infinity)
@@ -101,7 +123,24 @@ public struct DetailView: View {
                     .foregroundStyle(MTCColor.primary)
             }
         }
-        .padding(.top, 24)
+        .padding(.top, 8)
+    }
+
+    private func examFact(_ value: String, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(MTCTypography.headline)
+                .foregroundStyle(MTCColor.primary)
+            Text(label)
+                .font(MTCTypography.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 4)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -118,20 +157,36 @@ private struct PreviewCategoryRepository: CategoryRepository {
     }
 }
 
+private struct PreviewPreferencesRepository: PreferencesRepository {
+    var streak: Int { get async { 0 } }
+    var userName: String { get async { "" } }
+    var numberOfQuestions: Int { get async { 40 } }
+    var evaluationTimeMinutes: Int { get async { 40 } }
+    var passPercentage: Int { get async { 80 } }
+    var themeMode: String { get async { "system" } }
+    func setThemeMode(_ mode: String) async {}
+    func setNumberOfQuestions(_ value: Int) async {}
+    func setEvaluationTimeMinutes(_ value: Int) async {}
+    func setPassPercentage(_ value: Int) async {}
+    func recordStudySession() async {}
+}
+
 #Preview("Con categoría") {
     DetailView(
-        viewModel: DetailViewModel(categoryId: "1", categoryRepository: PreviewCategoryRepository()),
+        viewModel: DetailViewModel(categoryId: "1", categoryRepository: PreviewCategoryRepository(), preferencesRepository: PreviewPreferencesRepository()),
         onStartEvaluation: {},
         onStudy: {},
-        onDownloadPDF: {}
+        onDownloadPDF: {},
+        onCustomize: {}
     )
 }
 
 #Preview("Categoría no encontrada") {
     DetailView(
-        viewModel: DetailViewModel(categoryId: "no-such-id", categoryRepository: PreviewCategoryRepository()),
+        viewModel: DetailViewModel(categoryId: "no-such-id", categoryRepository: PreviewCategoryRepository(), preferencesRepository: PreviewPreferencesRepository()),
         onStartEvaluation: {},
         onStudy: {},
-        onDownloadPDF: {}
+        onDownloadPDF: {},
+        onCustomize: {}
     )
 }
