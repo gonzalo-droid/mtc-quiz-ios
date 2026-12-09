@@ -18,8 +18,9 @@ public struct AnswerOptionRow: View {
             HStack(spacing: 12) {
                 Text(option.letter)
                     .font(MTCTypography.caption)
+                    .foregroundStyle(option.state == .selected ? MTCColor.onPrimary : Color.primary)
                     .frame(width: 24, height: 24)
-                    .background(Circle().fill(Color.primary.opacity(0.08)))
+                    .background(Circle().fill(option.state == .selected ? MTCColor.primary : Color.primary.opacity(0.08)))
 
                 Text(option.text)
                     .font(MTCTypography.body)
@@ -38,7 +39,7 @@ public struct AnswerOptionRow: View {
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(borderColor, lineWidth: borderColor == .clear ? 0 : 2)
+                    .strokeBorder(borderColor, lineWidth: option.state == .unselected ? 1 : 2)
             )
         }
         .buttonStyle(.plain)
@@ -82,7 +83,8 @@ public struct AnswerOptionRow: View {
 
     private var borderColor: Color {
         switch option.state {
-        case .unselected: return .clear
+        // A hairline so an untouched option still reads as something to tap.
+        case .unselected: return Color(.separator)
         case .selected: return MTCColor.primary
         case .revealedCorrect, .correctAnswerHint: return MTCColor.correct
         case .revealedIncorrect: return MTCColor.incorrect

@@ -52,7 +52,7 @@ public struct QuizView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                 }
-                .accessibilityLabel("Cancelar evaluación")
+                .accessibilityLabel("Salir del simulacro")
             }
             if !viewModel.state.isLoading, !viewModel.state.questions.isEmpty {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -69,11 +69,11 @@ public struct QuizView: View {
             viewModel.onFinished = onFinished
         }
         // Copy shared with Android's EvaluationScreen, word for word.
-        .alert("¿Cancelar evaluación?", isPresented: $showCancelConfirmation) {
-            Button("No", role: .cancel) {}
-            Button("Sí, cancelar", role: .destructive) { onCancel() }
+        .confirmationDialog("¿Salir del simulacro?", isPresented: $showCancelConfirmation, titleVisibility: .visible) {
+            Button("Salir", role: .destructive) { onCancel() }
+            Button("Seguir", role: .cancel) {}
         } message: {
-            Text("Si cancelas ahora, se perderá todo el progreso de tu evaluación.")
+            Text("Perderás las respuestas de este simulacro.")
         }
         .alert("Tiempo finalizado", isPresented: $showTimeUpDialog) {
             Button("Finalizar evaluación") {

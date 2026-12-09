@@ -114,7 +114,7 @@ private struct ContinueCard: View {
                         .font(MTCTypography.caption)
                     Text("\(category.classType) · \(category.category)")
                         .font(MTCTypography.headline)
-                    Text("Último simulacro: \(evaluation.totalCorrect)/\(evaluation.totalQuestions) · \(evaluation.outcome == .approved ? "Aprobado" : "Reprobado")")
+                    Text("Último simulacro: \(evaluation.totalCorrect)/\(evaluation.totalQuestions) · \(evaluation.outcome == .approved ? "Aprobado" : "Rechazado")")
                         .font(MTCTypography.caption)
                 }
                 Spacer()
