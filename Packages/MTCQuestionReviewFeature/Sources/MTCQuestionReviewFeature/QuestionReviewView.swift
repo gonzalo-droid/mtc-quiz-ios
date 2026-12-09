@@ -50,6 +50,9 @@ public struct QuestionReviewView<InlineAd: View>: View {
                 get: { viewModel.state.searchText },
                 set: { viewModel.updateSearchText($0) }
             ),
+            // At the top: on iOS 26 the default placement floats the field at the bottom, over
+            // the last visible answers.
+            placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Buscar..."
         )
         .task {

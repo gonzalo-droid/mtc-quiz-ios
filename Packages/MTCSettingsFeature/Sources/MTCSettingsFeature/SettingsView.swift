@@ -47,30 +47,32 @@ public struct SettingsView: View {
         // Same sections, order and wording as Android's ConfigurationScreen.
         List {
             Section("Mi progreso") {
-                Button("Estadísticas", action: onStats)
-                Button("Historial de evaluaciones", action: onHistory)
+                row("Estadísticas", systemImage: "chart.bar.fill", action: onStats)
+                row("Historial de evaluaciones", systemImage: "clock.arrow.circlepath", action: onHistory)
             }
 
             Section("Configuración") {
-                Picker("Apariencia", selection: themeModeBinding) {
+                Picker(selection: themeModeBinding) {
                     Text("Sistema").tag("system")
                     Text("Claro").tag("light")
                     Text("Oscuro").tag("dark")
+                } label: {
+                    rowLabel("Apariencia", systemImage: "circle.lefthalf.filled")
                 }
                 .pickerStyle(.menu)
-                Button("Personalización", action: onCustomize)
+                row("Personalización", systemImage: "slider.horizontal.3", action: onCustomize)
                 premiumRow
             }
 
             Section("Información") {
-                Button("Términos y condiciones", action: onTerms)
-                Button("Política de privacidad", action: onPrivacy)
-                Button("Trámites asociados", action: onTramites)
-                Button("Calificar app") {
+                row("Términos y condiciones", systemImage: "building.columns", action: onTerms)
+                row("Política de privacidad", systemImage: "hand.raised", action: onPrivacy)
+                row("Trámites asociados", systemImage: "doc.text", action: onTramites)
+                row("Calificar app", systemImage: "star", showsChevron: false) {
                     openURL(writeReviewURL)
                 }
                 ShareLink(item: appStoreURL, message: Text("Prepárate para tu examen de manejo con MTCQuiz")) {
-                    Text("Compartir app")
+                    rowLabel("Compartir app", systemImage: "square.and.arrow.up")
                 }
             }
 
@@ -88,6 +90,37 @@ public struct SettingsView: View {
         .navigationTitle("Configuraciones")
         .task {
             await viewModel.load()
+        }
+    }
+
+    /// A settings row like Android's: tinted icon, plain text, and a chevron when it opens a
+    /// screen. Plain `Button`s rendered as blue links with no icon.
+    private func row(
+        _ title: String,
+        systemImage: String,
+        showsChevron: Bool = true,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack {
+                rowLabel(title, systemImage: systemImage)
+                Spacer()
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color(.tertiaryLabel))
+                        .accessibilityHidden(true)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+    }
+
+    private func rowLabel(_ title: String, systemImage: String) -> some View {
+        Label {
+            Text(title).foregroundStyle(Color.primary)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(MTCColor.primary)
         }
     }
 

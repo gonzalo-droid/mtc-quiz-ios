@@ -5,6 +5,10 @@ public enum MTCColor {
     public static let primary = Color(light: "#3949AB", dark: "#B6C4FF")
     /// Ported from Color.kt: onPrimaryLight/onPrimaryDark — readable text/icon color on top of `primary`.
     public static let onPrimary = Color(light: "#FFFFFF", dark: "#08218A")
+    /// Right and wrong answers. Darker than the system green/red in light mode so the icon and
+    /// border read on the pale fill (≥ 4.5:1 on white), lighter in dark mode for the same reason.
+    public static let correct = Color(light: "#1B7F3B", dark: "#6FD98C")
+    public static let incorrect = Color(light: "#C62828", dark: "#FF8A80")
     /// Ported from Color.kt: tertiaryLight/tertiaryDark (used for the streak flame).
     public static let amber = Color(light: "#785900", dark: "#F5BF48")
 

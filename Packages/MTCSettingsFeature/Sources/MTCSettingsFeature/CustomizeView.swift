@@ -36,8 +36,10 @@ public struct CustomizeView: View {
                     .font(MTCTypography.body)
                     .foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Zero insets let the row's clip shape cut the first letters ("\justa…").
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4))
             .listRowSeparator(.hidden)
 
             Section {
@@ -170,9 +172,9 @@ public struct CustomizeView: View {
 
     private func paceAppearance(_ pace: Pace) -> (Color, String) {
         switch pace {
-        case .comfortable: (.green, "Ritmo cómodo")
-        case .tight: (.orange, "Ritmo ajustado")
-        case .againstTheClock: (.red, "Contrarreloj")
+        case .comfortable: (MTCColor.correct, "Ritmo cómodo")
+        case .tight: (MTCColor.amber, "Ritmo ajustado")
+        case .againstTheClock: (MTCColor.incorrect, "Contrarreloj")
         }
     }
 }

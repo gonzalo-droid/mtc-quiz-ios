@@ -10,7 +10,11 @@ public struct AnswerOptionRow: View {
     }
 
     public var body: some View {
-        Button(action: onTap) {
+        // Not `.disabled`: a disabled button greys its label, which left the revealed answer's
+        // text faint on top of its green fill. A locked row just ignores taps.
+        Button {
+            if !isLocked { onTap() }
+        } label: {
             HStack(spacing: 12) {
                 Text(option.letter)
                     .font(MTCTypography.caption)
@@ -19,6 +23,7 @@ public struct AnswerOptionRow: View {
 
                 Text(option.text)
                     .font(MTCTypography.body)
+                    .foregroundStyle(.primary)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -37,7 +42,8 @@ public struct AnswerOptionRow: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(isLocked)
+        .allowsHitTesting(!isLocked)
+        .accessibilityAddTraits(option.state == .selected ? .isSelected : [])
     }
 
     private var isLocked: Bool {
@@ -54,8 +60,8 @@ public struct AnswerOptionRow: View {
 
     private var iconColor: Color {
         switch option.state {
-        case .revealedCorrect, .correctAnswerHint: return .green
-        case .revealedIncorrect: return .red
+        case .revealedCorrect, .correctAnswerHint: return MTCColor.correct
+        case .revealedIncorrect: return MTCColor.incorrect
         case .unselected, .selected: return .clear
         }
     }
@@ -69,8 +75,8 @@ public struct AnswerOptionRow: View {
         switch option.state {
         case .unselected: return Color(.tertiarySystemBackground)
         case .selected: return MTCColor.primary.opacity(0.22)
-        case .revealedCorrect, .correctAnswerHint: return Color.green.opacity(0.26)
-        case .revealedIncorrect: return Color.red.opacity(0.26)
+        case .revealedCorrect, .correctAnswerHint: return MTCColor.correct.opacity(0.16)
+        case .revealedIncorrect: return MTCColor.incorrect.opacity(0.16)
         }
     }
 
@@ -78,8 +84,8 @@ public struct AnswerOptionRow: View {
         switch option.state {
         case .unselected: return .clear
         case .selected: return MTCColor.primary
-        case .revealedCorrect, .correctAnswerHint: return .green
-        case .revealedIncorrect: return .red
+        case .revealedCorrect, .correctAnswerHint: return MTCColor.correct
+        case .revealedIncorrect: return MTCColor.incorrect
         }
     }
 }
