@@ -14,7 +14,8 @@ import MTCDomain
     @Test func stateStartsLoadingWithNoCategory() {
         let viewModel = DetailViewModel(
             categoryId: "1",
-            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category])
+            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category]),
+            preferencesRepository: FakePreferencesRepository()
         )
         #expect(viewModel.state.category == nil)
         #expect(viewModel.state.isLoading == true)
@@ -23,7 +24,8 @@ import MTCDomain
     @Test func loadPopulatesCategoryAndClearsLoading() async {
         let viewModel = DetailViewModel(
             categoryId: "1",
-            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category])
+            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category]),
+            preferencesRepository: FakePreferencesRepository()
         )
 
         await viewModel.load()
@@ -32,10 +34,27 @@ import MTCDomain
         #expect(viewModel.state.isLoading == false)
     }
 
+    @Test func loadReadsTheSimulacroSettingsForTheExamFacts() async {
+        let viewModel = DetailViewModel(
+            categoryId: "1",
+            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category]),
+            preferencesRepository: FakePreferencesRepository(
+                numberOfQuestionsToReturn: 20, evaluationTimeMinutesToReturn: 25, passPercentageToReturn: 70
+            )
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.state.numberOfQuestions == 20)
+        #expect(viewModel.state.minutes == 25)
+        #expect(viewModel.state.passPercentage == 70)
+    }
+
     @Test func loadLeavesCategoryNilWhenIdNotFound() async {
         let viewModel = DetailViewModel(
             categoryId: "missing-id",
-            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category])
+            categoryRepository: FakeCategoryRepository(categoriesToReturn: [category]),
+            preferencesRepository: FakePreferencesRepository()
         )
 
         await viewModel.load()

@@ -24,37 +24,39 @@ public struct HomeView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Prepárate para tu evaluación")
-                        .font(MTCTypography.largeTitle)
-                    Text("Evaluación de conocimientos para postulantes a licencias de conducir.")
-                        .font(MTCTypography.body)
-                        .foregroundStyle(.secondary)
+                if viewModel.state.streak > 0 {
+                    streakChip(viewModel.state.streak)
                 }
 
-                if viewModel.state.streak > 0 {
-                    HStack(spacing: 4) {
-                        Image(systemName: "flame.fill")
-                            .foregroundStyle(MTCColor.amber)
-                            .accessibilityHidden(true)
-                        Text("\(viewModel.state.streak) día\(viewModel.state.streak > 1 ? "s" : "")")
-                            .font(MTCTypography.headline)
-                            .foregroundStyle(MTCColor.amber)
+                if let evaluation = viewModel.state.lastEvaluation,
+                   let category = viewModel.state.categories.first(where: { $0.id == evaluation.categoryId }) {
+                    ContinueCard(category: category, evaluation: evaluation) {
+                        onSelectCategory(category)
                     }
                 }
 
-                VStack(spacing: 12) {
-                    ForEach(viewModel.state.categories) { category in
-                        CategoryCard(category: category) {
-                            onSelectCategory(category)
+                ForEach(groupedCategories, id: \.classType) { group in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(group.classType)
+                            .font(MTCTypography.caption.weight(.semibold))
+                            .foregroundStyle(MTCColor.primary)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, 8)
+                        VStack(spacing: 12) {
+                            ForEach(group.categories) { category in
+                                CategoryCard(category: category) {
+                                    onSelectCategory(category)
+                                }
+                            }
                         }
                     }
                 }
             }
             .padding(16)
         }
-        .navigationTitle("Simulacro de evaluación - Perú 🇵🇪")
-        .navigationBarTitleDisplayMode(.inline)
+        // Short, so the large title fits: the old "Simulacro de evaluación - Perú 🇵🇪" was cut off.
+        .navigationTitle("Examen Brevete")
+        .navigationBarTitleDisplayMode(.large)
         .task {
             await viewModel.load()
         }
@@ -71,6 +73,61 @@ public struct HomeView: View {
                 }
             }
         }
+    }
+}
+
+private extension HomeView {
+    /// Categories in their JSON order, grouped by licence class.
+    var groupedCategories: [(classType: String, categories: [MTCDomain.Category])] {
+        var groups: [(classType: String, categories: [MTCDomain.Category])] = []
+        for category in viewModel.state.categories {
+            if let index = groups.firstIndex(where: { $0.classType == category.classType }) {
+                groups[index].categories.append(category)
+            } else {
+                groups.append((category.classType, [category]))
+            }
+        }
+        return groups
+    }
+
+    func streakChip(_ streak: Int) -> some View {
+        Label("\(streak) \(streak == 1 ? "día" : "días") de racha", systemImage: "flame.fill")
+            .font(MTCTypography.caption.weight(.semibold))
+            .foregroundStyle(MTCColor.amber)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(MTCColor.amber.opacity(0.15), in: Capsule())
+    }
+}
+
+/// Takes the user back to the category of their last simulacro, with how it went.
+private struct ContinueCard: View {
+    let category: MTCDomain.Category
+    let evaluation: MTCDomain.Evaluation
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Continuar")
+                        .font(MTCTypography.caption)
+                    Text("\(category.classType) · \(category.category)")
+                        .font(MTCTypography.headline)
+                    Text("Último simulacro: \(evaluation.totalCorrect)/\(evaluation.totalQuestions) · \(evaluation.outcome == .approved ? "Aprobado" : "Reprobado")")
+                        .font(MTCTypography.caption)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(MTCColor.primary)
+            .padding(16)
+            .background(MTCColor.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -117,6 +174,12 @@ private struct PreviewPreferencesRepository: PreferencesRepository {
     func recordStudySession() async {}
 }
 
+private struct PreviewEvaluationRepository: EvaluationRepository {
+    func save(_ evaluation: MTCDomain.Evaluation) async {}
+    func evaluation(withId id: String) async -> MTCDomain.Evaluation? { nil }
+    func allEvaluations() async -> [MTCDomain.Evaluation] { [] }
+}
+
 private let previewCategories: [MTCDomain.Category] = [
     MTCDomain.Category(
         id: "1", title: "CLASE A - CATEGORIA I", category: "A-I", classType: "CLASE A",
@@ -139,7 +202,8 @@ private let previewCategories: [MTCDomain.Category] = [
     HomeView(
         viewModel: HomeViewModel(
             categoryRepository: PreviewCategoryRepository(categoriesToReturn: previewCategories),
-            preferencesRepository: PreviewPreferencesRepository(streakToReturn: 5)
+            preferencesRepository: PreviewPreferencesRepository(streakToReturn: 5),
+            evaluationRepository: PreviewEvaluationRepository()
         ),
         isPremium: false,
         onSelectCategory: { _ in },
@@ -151,7 +215,8 @@ private let previewCategories: [MTCDomain.Category] = [
     HomeView(
         viewModel: HomeViewModel(
             categoryRepository: PreviewCategoryRepository(categoriesToReturn: previewCategories),
-            preferencesRepository: PreviewPreferencesRepository(streakToReturn: 0)
+            preferencesRepository: PreviewPreferencesRepository(streakToReturn: 0),
+            evaluationRepository: PreviewEvaluationRepository()
         ),
         isPremium: false,
         onSelectCategory: { _ in },
@@ -164,7 +229,8 @@ private let previewCategories: [MTCDomain.Category] = [
         HomeView(
             viewModel: HomeViewModel(
                 categoryRepository: PreviewCategoryRepository(categoriesToReturn: previewCategories),
-                preferencesRepository: PreviewPreferencesRepository(streakToReturn: 5)
+                preferencesRepository: PreviewPreferencesRepository(streakToReturn: 5),
+                evaluationRepository: PreviewEvaluationRepository()
             ),
             isPremium: true,
             onSelectCategory: { _ in },
