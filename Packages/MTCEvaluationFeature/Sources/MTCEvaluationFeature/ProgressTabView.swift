@@ -6,7 +6,7 @@ public struct ProgressTabView: View {
     private enum Section: String, CaseIterable, Identifiable {
         case stats = "Estadísticas"
         case history = "Historial"
-        case errors = "Errores"
+        case errors = "Errores frecuentes"
         var id: Self { self }
     }
 

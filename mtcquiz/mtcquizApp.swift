@@ -249,6 +249,9 @@ private struct RootView: View {
                     // action inside the PDF screen, as on Android.
                     onDownloadPDF: {
                         path.wrappedValue.append(Route.pdf(categoryId: categoryId))
+                    },
+                    onCustomize: {
+                        path.wrappedValue.append(Route.customize)
                     }
                 )
                     BannerAdView(adUnitID: adsManager.bannerAdUnitID, isPremium: hidesAds())
