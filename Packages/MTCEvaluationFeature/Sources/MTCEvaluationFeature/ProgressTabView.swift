@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// The Progreso tab: Estadísticas, Historial and Errores frecuentes, which used to sit behind the
+/// The Progreso tab: Estadísticas, Historial and Errores, which used to sit behind the
 /// settings menu, under one segmented control. Android's `ProgressScreen`.
 public struct ProgressTabView: View {
     private enum Section: String, CaseIterable, Identifiable {
         case stats = "Estadísticas"
         case history = "Historial"
-        case errors = "Errores frecuentes"
+        case errors = "Errores"
         var id: Self { self }
     }
 
