@@ -1,30 +1,90 @@
 {
-  "app": "MTCQuiz - Examen Brevete Perú",
-  "tiendas": ["ios"],
+  "app": "Examen Brevete MTC Perú",
+  "tiendas": [
+    "ios"
+  ],
   "aviso": "App independiente, no afiliada al MTC",
   "marca": {
-    "claro": "#FBF8FF", "oscuro": "#1A1F4A", "acento": "#3949AB",
-    "acentoSobreOscuro": "#8C9EFF", "detalle": "#FFC940",
+    "claro": "#FBF8FF",
+    "oscuro": "#1A1F4A",
+    "acento": "#3949AB",
+    "acentoSobreOscuro": "#8C9EFF",
+    "detalle": "#FFC940",
     "icono": "../../mtcquiz/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
   },
   "laminas": [
-    {"tipo": "portada", "fondo": "oscuro", "etiqueta": "01 · Balotario de tu licencia",
-     "titular": "Llega listo\nal *examen del MTC*", "sub": "Gratis, sin cuenta y sin internet. Las 9 categorías.", "aviso": true,
-     "captura": {"ios": "capturas/01-inicio.webp"}},
-    {"tipo": "telefono-abajo", "etiqueta": "02 · Estudiar",
-     "titular": "Cada pregunta\ncon su *respuesta*", "sub": "Todo el balotario, señales incluidas.",
-     "captura": {"ios": "capturas/03-estudio-b.webp"}},
-    {"tipo": "destacado", "fondo": "oscuro", "etiqueta": "03 · Simulacro",
-     "titular": "Practica\n*contra el reloj*", "sub": "Preguntas al azar, como en el examen.",
-     "captura": {"ios": "capturas/04-evaluacion-c.webp"},
-     "zona": {"ios": [1060, 170, 240, 165]}},
-    {"tipo": "telefono-abajo", "etiqueta": "04 · Resultado",
-     "titular": "Sabe si ya\n*apruebas*", "sub": "Tu nota y tus aciertos al terminar.",
-     "captura": {"ios": "capturas/05-resultado.webp"}},
-    {"tipo": "dos-telefonos", "fondo": "oscuro", "etiqueta": "05 · Progreso",
-     "titular": "Mira cómo\n*mejoras*", "sub": "Estadísticas e historial de tus simulacros.",
-     "captura": {"ios": "capturas/06-estadisticas.webp"}, "captura2": {"ios": "capturas/06-historial.webp"}},
-    {"tipo": "lista", "fondo": "oscuro", "titular": "*Y además*", "aviso": true,
-     "items": ["Simulacro a tu medida", "PDF del balotario", "Racha de estudio", "Sin crear cuenta"]}
+    {
+      "tipo": "portada",
+      "fondo": "oscuro",
+      "etiqueta": "01 · Balotario de tu licencia",
+      "titular": "Llega listo\nal *examen del MTC*",
+      "sub": "Sin cuenta y sin internet. Las 9 categorías.",
+      "aviso": true,
+      "captura": {
+        "ios": "capturas/01-inicio.webp"
+      }
+    },
+    {
+      "tipo": "telefono-abajo",
+      "etiqueta": "02 · Estudiar",
+      "titular": "Cada pregunta\ncon su *respuesta*",
+      "sub": "Todo el balotario, señales incluidas.",
+      "captura": {
+        "ios": "capturas/03-estudio.webp"
+      }
+    },
+    {
+      "tipo": "destacado",
+      "fondo": "oscuro",
+      "etiqueta": "03 · Simulacro",
+      "titular": "Practica\n*contra el reloj*",
+      "sub": "Preguntas al azar y señales, como en el examen.",
+      "captura": {
+        "ios": "capturas/04-evaluacion-senal.webp"
+      },
+      "zona": {
+        "ios": [
+          985,
+          190,
+          180,
+          125
+        ]
+      }
+    },
+    {
+      "tipo": "telefono-abajo",
+      "etiqueta": "04 · Resultado",
+      "titular": "Sabe si ya\n*apruebas*",
+      "sub": "Tu nota y tus aciertos al terminar.",
+      "captura": {
+        "ios": "capturas/05-resultado.webp"
+      }
+    },
+    {
+      "tipo": "dos-telefonos",
+      "fondo": "oscuro",
+      "etiqueta": "05 · Progreso",
+      "titular": "Mira cómo\n*mejoras*",
+      "sub": "Estadísticas e historial de tus simulacros.",
+      "captura": {
+        "ios": "capturas/06-estadisticas.webp"
+      },
+      "captura2": {
+        "ios": "capturas/06-historial.webp"
+      }
+    },
+    {
+      "tipo": "lista",
+      "fondo": "oscuro",
+      "titular": "*Y además*",
+      "aviso": true,
+      "items": [
+        "Simulacro a tu medida",
+        "Repaso de tus errores",
+        "PDF del balotario",
+        "Racha de estudio",
+        "Sin crear cuenta"
+      ]
+    }
   ]
 }
