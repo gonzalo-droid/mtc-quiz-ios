@@ -115,6 +115,16 @@ private struct PreviewDismissedQuestionRepository: DismissedQuestionRepository {
     func dismissedQuestionIds() async -> Set<Int> { [] }
 }
 
+private struct PreviewBankRepository: CategoryRepository, QuestionRepository {
+    func categories() async -> [MTCDomain.Category] { [] }
+    func category(withId id: String) async -> MTCDomain.Category? {
+        MTCDomain.Category(id: id, title: "", category: "", classType: "", description: "", pdf: "", pathJson: "")
+    }
+    func questions(pathJson: String, limit: Int?) async -> [MTCDomain.Question] {
+        [MTCDomain.Question(id: 5, title: "¿Pregunta frecuente?")]
+    }
+}
+
 private func previewFrequentErrorEvaluation() -> MTCDomain.Evaluation {
     MTCDomain.Evaluation(
         id: UUID().uuidString, categoryId: "1", categoryTitle: "CLASE A - CATEGORIA I",
@@ -141,7 +151,9 @@ private func previewFrequentErrorEvaluation() -> MTCDomain.Evaluation {
                     previewFrequentErrorEvaluation(),
                     previewFrequentErrorEvaluation(),
                 ]),
-                dismissedQuestionRepository: PreviewDismissedQuestionRepository()
+                dismissedQuestionRepository: PreviewDismissedQuestionRepository(),
+                categoryRepository: PreviewBankRepository(),
+                questionRepository: PreviewBankRepository()
             )
         )
     }
@@ -152,7 +164,9 @@ private func previewFrequentErrorEvaluation() -> MTCDomain.Evaluation {
         ReviewErrorsView(
             viewModel: ReviewErrorsViewModel(
                 evaluationRepository: PreviewEvaluationRepository(evaluations: []),
-                dismissedQuestionRepository: PreviewDismissedQuestionRepository()
+                dismissedQuestionRepository: PreviewDismissedQuestionRepository(),
+                categoryRepository: PreviewBankRepository(),
+                questionRepository: PreviewBankRepository()
             )
         )
     }

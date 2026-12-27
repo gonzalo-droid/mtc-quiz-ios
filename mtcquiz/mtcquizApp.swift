@@ -187,7 +187,9 @@ private struct RootView: View {
                     history: HistoryViewModel(evaluationRepository: evaluationRepository),
                     errors: ReviewErrorsViewModel(
                         evaluationRepository: evaluationRepository,
-                        dismissedQuestionRepository: dismissedQuestionRepository
+                        dismissedQuestionRepository: dismissedQuestionRepository,
+                        categoryRepository: categoryRepository,
+                        questionRepository: questionRepository
                     )
                 )
             }
