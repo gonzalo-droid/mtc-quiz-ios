@@ -122,6 +122,15 @@ public struct SummaryView: View {
                 VStack(spacing: 12) {
                     if isApproved {
                         resultButton("Otro simulacro", primary: true, action: onAnotherSimulacro)
+                        // One string: some apps drop `ShareLink`'s `message` and keep only the item.
+                        ShareLink(
+                            item: "Aprobé mi simulacro de brevete \(viewModel.state.category.category): "
+                                + "\(evaluation.totalCorrect) de \(evaluation.totalQuestions) correctas. "
+                                + "Practica tú también con Simulacro MTC: \(downloadLink)"
+                        ) {
+                            resultLabel("Compartir resultado", primary: false)
+                        }
+                        .buttonStyle(.plain)
                         resultButton("Revisar respuestas", primary: false) { showAnswers = true }
                     } else {
                         resultButton("Revisar respuestas", primary: true) { showAnswers = true }
@@ -142,15 +151,19 @@ public struct SummaryView: View {
 
     private func resultButton(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(MTCTypography.headline)
-                .foregroundStyle(primary ? MTCColor.onPrimary : MTCColor.primary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(primary ? MTCColor.primary : Color.clear, in: Capsule())
-                .overlay(Capsule().stroke(MTCColor.primary, lineWidth: primary ? 0 : 1.3))
+            resultLabel(title, primary: primary)
         }
         .buttonStyle(.plain)
+    }
+
+    private func resultLabel(_ title: String, primary: Bool) -> some View {
+        Text(title)
+            .font(MTCTypography.headline)
+            .foregroundStyle(primary ? MTCColor.onPrimary : MTCColor.primary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(primary ? MTCColor.primary : Color.clear, in: Capsule())
+            .overlay(Capsule().stroke(MTCColor.primary, lineWidth: primary ? 0 : 1.3))
     }
 
     private func statCard(value: Int, label: String) -> some View {
