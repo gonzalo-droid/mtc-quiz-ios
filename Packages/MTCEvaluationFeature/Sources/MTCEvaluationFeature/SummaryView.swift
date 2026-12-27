@@ -164,6 +164,8 @@ public struct SummaryView: View {
             .padding(.vertical, 14)
             .background(primary ? MTCColor.primary : Color.clear, in: Capsule())
             .overlay(Capsule().stroke(MTCColor.primary, lineWidth: primary ? 0 : 1.3))
+            // A clear background takes no taps: without this, only the letters of the outlined ones do.
+            .contentShape(Capsule())
     }
 
     private func statCard(value: Int, label: String) -> some View {
