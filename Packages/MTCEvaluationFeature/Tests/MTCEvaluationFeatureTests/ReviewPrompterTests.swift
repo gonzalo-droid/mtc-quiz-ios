@@ -38,21 +38,18 @@ import MTCDomain
         }
     }
 
-    @Test func asksOnTheSecondApprovalNotTheFirst() {
-        let prompter = makePrompter()
-        #expect(!prompter.shouldRequestReview(after: approved("a")))
-        #expect(prompter.shouldRequestReview(after: approved("b")))
+    @Test func asksOnTheFirstApproval() {
+        #expect(makePrompter().shouldRequestReview(after: approved("a")))
     }
 
-    @Test func theSameEvaluationCountsOnce() {
+    @Test func theSameEvaluationAsksOnce() {
         let prompter = makePrompter()
-        #expect(!prompter.shouldRequestReview(after: approved("a")))
+        #expect(prompter.shouldRequestReview(after: approved("a")))
         #expect(!prompter.shouldRequestReview(after: approved("a")))
     }
 
     @Test func waitsForTheCooldownBeforeAskingAgain() {
         let prompter = makePrompter()
-        _ = prompter.shouldRequestReview(after: approved("a"))
         #expect(prompter.shouldRequestReview(after: approved("b")))
         prompter.recordReviewRequested()
 
@@ -67,13 +64,11 @@ import MTCDomain
     /// approval asks again instead of waiting out a cooldown nobody saw.
     @Test func aRequestNeverMadeStartsNoCooldown() {
         let prompter = makePrompter()
-        _ = prompter.shouldRequestReview(after: approved("a"))
         #expect(prompter.shouldRequestReview(after: approved("b")))
         #expect(prompter.shouldRequestReview(after: approved("c")))
     }
 
     @Test func stateSurvivesANewInstance() {
-        _ = makePrompter().shouldRequestReview(after: approved("a"))
         #expect(makePrompter().shouldRequestReview(after: approved("b")))
         makePrompter().recordReviewRequested()
         #expect(!makePrompter().shouldRequestReview(after: approved("c")))
@@ -81,7 +76,7 @@ import MTCDomain
 
     @Test func summaryLoadFlagsTheReviewWhenThePrompterSaysSo() async {
         let repository = FakeEvaluationRepository()
-        for id in ["a", "b", "c"] { await repository.save(approved(id)) }
+        for id in ["a", "b"] { await repository.save(approved(id)) }
         let prompter = makePrompter()
 
         func summary(_ id: String) -> SummaryViewModel {
@@ -95,17 +90,13 @@ import MTCDomain
 
         let first = summary("a")
         await first.load()
-        #expect(first.state.shouldRequestReview == false)
-
-        let second = summary("b")
-        await second.load()
-        #expect(second.state.shouldRequestReview == true)
+        #expect(first.state.shouldRequestReview == true)
 
         // Making the request is what starts the cooldown.
-        second.reviewRequested()
-        let third = summary("c")
-        await third.load()
-        #expect(third.state.shouldRequestReview == false)
+        first.reviewRequested()
+        let second = summary("b")
+        await second.load()
+        #expect(second.state.shouldRequestReview == false)
     }
 
     @Test func summaryWithoutPrompterNeverFlags() async {
