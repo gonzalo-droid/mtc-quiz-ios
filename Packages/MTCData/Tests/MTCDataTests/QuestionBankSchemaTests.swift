@@ -28,14 +28,30 @@ import MTCDomain
     }
 
     @Test(arguments: allBankFiles)
-    func everyQuestionHasFourOptionsExceptTheDocumentedB2c244Exception(file: String) async {
+    func everyQuestionHasFourOptions(file: String) async {
         let questions = await loadBank(file)
         for question in questions {
-            if file == "b2c_questions.json" && question.id == 244 {
-                #expect(question.options.count == 3, "b2c #244 is documented to have 3 options (the PDF prints it that way) — it now has \(question.options.count), update the exception or investigate")
-            } else {
-                #expect(question.options.count == 4, "\(file) question \(question.id) has \(question.options.count) options, expected 4")
-            }
+            #expect(question.options.count == 4, "\(file) question \(question.id) has \(question.options.count) options, expected 4")
+        }
+    }
+
+    @Test func theMotorcycleBanksAreTheOnesTheMTCApprovedIn2020() async {
+        let b2a = await loadBank("b2a_questions.json")
+        let b2b = await loadBank("b2b_questions.json")
+        let b2c = await loadBank("b2c_questions.json")
+        #expect(b2a.count == 200)
+        #expect(b2c.count == 208)
+        // One balotario for both licences, so only the category code differs.
+        #expect(b2a.map(\.title) == b2b.map(\.title))
+        #expect(b2a.map(\.options) == b2b.map(\.options))
+        #expect(b2a.map(\.answer) == b2b.map(\.answer))
+    }
+
+    @Test(arguments: allBankFiles)
+    func everyImageAQuestionNamesShipsWithTheApp(file: String) async {
+        let resolver = LocalQuestionImageResolver()
+        for image in await loadBank(file).flatMap(\.images) {
+            #expect(resolver.url(forImageName: image) != nil, "\(file) names '\(image)', which isn't bundled")
         }
     }
 

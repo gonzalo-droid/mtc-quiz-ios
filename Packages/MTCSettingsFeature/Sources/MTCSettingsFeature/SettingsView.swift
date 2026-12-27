@@ -2,9 +2,8 @@ import SwiftUI
 import MTCDesignSystem
 
 /// Real, live App Store Connect app record — apps.apple.com won't resolve publicly until the
-/// first version is released, but the ID itself is permanent, so these links are correct now.
+/// first version is released, but the ID itself is permanent, so this link is correct now.
 private let appStoreID = "6800840447"
-private let appStoreURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)")!
 private let writeReviewURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")!
 
 public struct SettingsView: View {
@@ -64,7 +63,7 @@ public struct SettingsView: View {
                 row("Calificar app", systemImage: "star", showsChevron: false) {
                     openURL(writeReviewURL)
                 }
-                ShareLink(item: appStoreURL, message: Text("Prepárate para tu examen de manejo con MTCQuiz")) {
+                ShareLink(item: "Prepárate para tu examen de manejo con Simulacro MTC: \(downloadLink)") {
                     rowLabel("Compartir app", systemImage: "square.and.arrow.up")
                 }
             }

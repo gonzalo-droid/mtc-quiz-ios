@@ -13,9 +13,12 @@ hace la app de iOS.
 
 ---
 
-> **Próxima versión (1.0.3): ficha nueva.** Nombre, subtítulo, palabras clave, texto promocional,
+> **Desde la 1.2.0** el nombre, el subtítulo y las palabras clave son los de
+> [`2026-12-06-aso-plan.md`](2026-12-06-aso-plan.md#2-ficha-de-la-120-2026-12-27-simulacro-mtc).
+>
+> **1.0.3: ficha nueva.** Nombre, subtítulo, palabras clave, texto promocional,
 > primer párrafo de la descripción y portada cambian según
-> [`2026-12-06-aso-plan.md`](2026-12-06-aso-plan.md#2-ficha-nueva-va-con-la-próxima-versión-103).
+> [`2026-12-06-aso-plan.md`](2026-12-06-aso-plan.md#2-bis-ficha-de-la-103-reemplazada-por-la-de-arriba).
 > Lo de abajo es lo que se envió con la 1.0–1.0.2.
 
 ## Información de la app (todas las versiones)

@@ -21,8 +21,47 @@ import MTCDomain
         )
     }
 
+    /// Every answered question is still in its bank, unless `bank` says otherwise.
+    private func makeViewModel(
+        evaluationRepository: FakeEvaluationRepository,
+        dismissedQuestionRepository: FakeDismissedQuestionRepository,
+        bank: [MTCDomain.Question]? = nil
+    ) -> ReviewErrorsViewModel {
+        let evaluations = evaluationRepository.evaluationsToReturn
+        return ReviewErrorsViewModel(
+            evaluationRepository: evaluationRepository,
+            dismissedQuestionRepository: dismissedQuestionRepository,
+            categoryRepository: FakeCategoryRepository(categoriesToReturn: Set(evaluations.map(\.categoryId)).map {
+                MTCDomain.Category(id: $0, title: "", category: "", classType: "", description: "", pdf: "", pathJson: "")
+            }),
+            questionRepository: FakeQuestionRepository(questionsToReturn: bank ?? evaluations.flatMap(\.questionResults).map {
+                MTCDomain.Question(id: $0.questionId, title: $0.question)
+            })
+        )
+    }
+
+    @Test func anErrorOnAQuestionItsBankNoLongerHasIsNotListed() async {
+        let evaluationRepository = FakeEvaluationRepository()
+        evaluationRepository.evaluationsToReturn = Array(
+            repeating: makeEvaluation(categoryId: "9", results: [
+                makeResult(questionId: 1, question: "Pregunta de 2017", isCorrect: false),
+                makeResult(questionId: 2, question: "Pregunta de 2020", isCorrect: false),
+            ]),
+            count: 3
+        )
+        let viewModel = makeViewModel(
+            evaluationRepository: evaluationRepository,
+            dismissedQuestionRepository: FakeDismissedQuestionRepository(),
+            bank: [MTCDomain.Question(id: 2, title: "Pregunta de 2020")]
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.state.frequentErrors.map(\.question) == ["Pregunta de 2020"])
+    }
+
     @Test func stateStartsLoadingWithNoFrequentErrors() {
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: FakeEvaluationRepository(),
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -37,7 +76,7 @@ import MTCDomain
             makeEvaluation(results: [makeResult(questionId: 5, question: "Q5", isCorrect: false)]),
             makeEvaluation(results: [makeResult(questionId: 5, question: "Q5", isCorrect: false)]),
         ]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -55,7 +94,7 @@ import MTCDomain
             makeEvaluation(results: [makeResult(questionId: 5, question: "Q5", isCorrect: false)]),
             makeEvaluation(results: [makeResult(questionId: 5, question: "Q5", isCorrect: false)]),
         ]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -74,7 +113,7 @@ import MTCDomain
         ]
         let dismissedRepository = FakeDismissedQuestionRepository()
         dismissedRepository.dismissedIds = [frequentErrorKey(categoryId: "1", questionId: 5, question: "Q5")]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: dismissedRepository
         )
@@ -103,7 +142,7 @@ import MTCDomain
                 makeResult(questionId: 2, question: "Q2", isCorrect: false),
             ]),
         ]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -133,7 +172,7 @@ import MTCDomain
                 makeResult(questionId: 7, question: "Second", isCorrect: false),
             ]),
         ]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -154,7 +193,7 @@ import MTCDomain
             makeEvaluation(results: [makeResult(questionId: 5, question: "Q5", isCorrect: false)]),
         ]
         let dismissedRepository = FakeDismissedQuestionRepository()
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: dismissedRepository
         )
@@ -190,7 +229,7 @@ import MTCDomain
             makeEvaluation(categoryId: "a1", results: [makeResult(questionId: 5, question: "Pregunta de A-I", isCorrect: false)]),
             makeEvaluation(categoryId: "b2c", results: [makeResult(questionId: 5, question: "Pregunta de B-IIC", isCorrect: false)]),
         ]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -214,7 +253,7 @@ import MTCDomain
             makeEvaluation(categoryId: "a3b", results: [makeResult(questionId: 63, question: first, isCorrect: false)]),
             makeEvaluation(categoryId: "a3b", results: [makeResult(questionId: 63, question: second, isCorrect: false)]),
         ]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -229,7 +268,7 @@ import MTCDomain
         evaluationRepository.evaluationsToReturn =
             Array(repeating: makeEvaluation(categoryId: "a1", results: [makeResult(questionId: 5, question: "Pregunta de A-I", isCorrect: false)]), count: 3)
             + Array(repeating: makeEvaluation(categoryId: "b2c", results: [makeResult(questionId: 5, question: "Pregunta de B-IIC", isCorrect: false)]), count: 4)
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: FakeDismissedQuestionRepository()
         )
@@ -249,7 +288,7 @@ import MTCDomain
         )
         let dismissedRepository = FakeDismissedQuestionRepository()
         dismissedRepository.dismissedIds = [5]
-        let viewModel = ReviewErrorsViewModel(
+        let viewModel = makeViewModel(
             evaluationRepository: evaluationRepository,
             dismissedQuestionRepository: dismissedRepository
         )
