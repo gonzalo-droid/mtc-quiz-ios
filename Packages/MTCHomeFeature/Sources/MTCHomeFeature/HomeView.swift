@@ -55,7 +55,7 @@ public struct HomeView: View {
             .padding(16)
         }
         // Short, so the large title fits: the old "Simulacro de evaluación - Perú 🇵🇪" was cut off.
-        .navigationTitle("Examen Brevete")
+        .navigationTitle("Simulacro MTC")
         .navigationBarTitleDisplayMode(.large)
         .task {
             await viewModel.load()

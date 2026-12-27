@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>MTCQuiz</string>
+	<string>Simulacro MTC</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-1427341798923689~2983750936</string>
 	<key>NSUserTrackingUsageDescription</key>
