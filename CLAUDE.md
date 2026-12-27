@@ -82,8 +82,7 @@ true if the stack changes.
   `mtcquizApp.init()`.
 - `UserDefaultsPreferencesRepository` for evaluation settings.
 - `ReviewPrompter` (`MTCEvaluationFeature`) in `UserDefaults` under `review_prompt_*`: when to ask
-  for an App Store rating. Not settings, so not in the parity table of preference keys, and no
-  Android counterpart.
+  for an App Store rating. Not settings, so not in the parity table of preference keys.
 - `@AppStorage` directly in `RootView` for `theme_mode` and `onboarding_shown`.
 
 **Firebase**: Crashlytics + Analytics only (SPM `firebase-ios-sdk` on the app target, not in a
@@ -104,8 +103,9 @@ one is still its own decision.
 **Question banks**: `Packages/MTCData/Sources/MTCData/Resources/Questions/<examId>_questions.json`
 plus `Resources/Images/`. They are **copied verbatim from Android's `app/src/main/assets/`** — see
 the parity profile before touching them. `MTCDataTests` pins the structural invariants, including
-the documented exceptions (b2c's three-option question, the id ranges that restart in a3b/a3c, the
-gap at a2b 267).
+the documented exceptions (the id ranges that restart in a3b/a3c, the gap at a2b 267). The three
+B-II banks are the 2020 balotario (Resolución Directoral 004-2020-MTC/18): B-IIa and B-IIb share the
+same 200 questions, and most of their signs are A-I's images.
 
 **Premium is a UI-only stub.** `PremiumViewModel.subscribe()` is an intentional no-op,
 `availablePlans` is always empty, and `isPremiumUser()` in `mtcquizApp.swift` returns a hardcoded
@@ -143,11 +143,11 @@ the app ever needs a second language, that is its own task.
   Nothing in the code needs more than 17: there is no iOS availability guard anywhere, and Swift
   rejects a too-new API at compile time. Runtime-verified on iOS 18.0; no iOS 17 simulator runtime
   was available to check 17.x itself.
-- Bundle ID `com.gonzadev.mtcquiz`, `MARKETING_VERSION` 1.0.2.
-- **Nombre bajo el ícono: "MTCQuiz"** (`CFBundleDisplayName` en `Info.plist`, desde el build 6).
-  Sin esa clave iOS usaba el nombre del target, "mtcquiz" en minúsculas, también en el aviso de
-  rastreo. Es independiente del nombre en App Store ("MTCQuiz - Examen Brevete Perú") y del de
-  Android ("Examen Brevete Perú").
+- Bundle ID `com.gonzadev.mtcquiz`, `MARKETING_VERSION` 1.2.0.
+- **Nombre bajo el ícono: "Simulacro MTC"** (`CFBundleDisplayName` en `Info.plist`; "MTCQuiz" hasta
+  la 1.1.0), igual que en Android. Sin esa clave iOS usaba el nombre del target, "mtcquiz" en
+  minúsculas, también en el aviso de rastreo. Es independiente del nombre en App Store ("Simulacro
+  MTC Brevete 2027"), que lleva el año y cambia cada enero.
 - **Capturas de App Store**: App Store Connect pide las de iPhone de 6,1"/6,3" (1206 × 2622) y las
   reduce para los demás tamaños; ya no pide 6,9". Las de la 1.0 están en
   `docs/release/screenshots-6.3/`, sacadas de un build Release con `isPremiumUser()` en `true` solo
